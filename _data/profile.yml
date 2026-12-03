@@ -17,20 +17,20 @@ linkedin: jiahan-li-67010a37b
 # orcid: 0000-0000-0000-0000
 
 short_bio: >-
-  Hi, I am Jiahan Li (李嘉涵), also known as Ced—a name inspired by the <a href="https://www.nature.com/articles/33163">CED family of proteins</a>. I am a CS Ph.D. student at <a href="https://cims.nyu.edu/dynamic/">NYU Courant</a>, advised by <a href="https://www.linkedin.com/in/rob-fergus-057808364/">Rob Fergus</a> and <a href="https://kyunghyuncho.me/">Kyunghyun Cho</a>.<br><br>
-  
-  Previously, I earned my B.S. degree from Yuanpei College at Peking University in 2023. I also spent three years at <a href="https://www.earendil.bio/">Helixon (Earendil Labs)</a>, where I worked with <a href="https://jianpeng.web.engr.illinois.edu/">Jian Peng</a> and <a href="https://majianzhu.com/">Jianzhu Ma</a> on full-stack high-throughput antibody design and screening. In addition, I work closely with <a href="https://www.phys.tsinghua.edu.cn/phyen/info/1068/1453.htm">Wenhui Duan</a> on AI for materials discovery. I studied biology in high school and won a gold medal at the Chinese National Biology Olympiad.<br><br>
+  Hi, I am Jiahan Li (李嘉涵), also known as Ced, a name inspired by the <a href="https://www.nature.com/articles/33163">CED family of proteins</a>. I am a CS Ph.D. student at <a href="https://cims.nyu.edu/dynamic/">NYU Courant</a>, advised by <a href="https://cs.nyu.edu/~fergus/">Rob Fergus</a> and <a href="https://kyunghyuncho.me/">Kyunghyun Cho</a>, and I also work closely with <a href="https://jimmylba.github.io/">Jimmy Ba</a> and <a href="https://med.nyu.edu/faculty/shunzhi-wang">Shunzhi Wang</a>. I was a Student Researcher at <a href="https://research.google/">Google Research</a> working on generative modeling, and I collaborate closely with <a href="https://deepmind.google/">Google DeepMind</a> on science evaluations.<br><br>
+
+  Previously, I received my B.S. from Yuanpei College at Peking University in 2023. I spent three years at <a href="https://www.earendil.bio/">Helixon (Earendil Labs)</a>, where I worked with <a href="https://jianpeng.web.engr.illinois.edu/">Jian Peng</a> and <a href="https://majianzhu.com/">Jianzhu Ma</a> on full-stack antibody discovery, covering both the dry lab (computational design) and the wet lab (high-throughput screening and validation). I have also worked closely with <a href="https://www.phys.tsinghua.edu.cn/phyen/info/1068/1453.htm">Wenhui Duan</a> on AI for materials discovery. Before college, I studied biology and won a gold medal at the Chinese National Biology Olympiad.<br><br>
 
   <strong>Research Interests</strong><br>
   I build generative models and agentic systems for multimodal intelligence and AI for Science, with a focus on:
   <ul>
-  <li><strong>Unified Multimodal Foundation Models:</strong> Native pre-training and post-training paradigms unifying perception and generation across language, vision, and molecular structures.</li>
-  <li><strong>Multimodal Agentic Systems:</strong> General-purpose agents capable of cross-modal reasoning (vision, DNA/genomics) and complex task generation (visual synthesis, drug discovery).</li>
-  <li><strong>Lab-in-the-Loop Scientific Discovery:</strong> LLMs and deep generative models for de novo biomolecular (proteins, RNA) and chemical (small molecules, materials) design integrated with wet-lab validation.</li>
-  <li><strong>Biosecurity &amp; AI Alignment:</strong> Safety evaluation, risk mitigation, and governance for frontier AI systems in biology and chemistry.</li>
+  <li><strong>Unified Multimodal Foundation Models:</strong> native pre-training and post-training paradigms that unify perception and generation across language, vision, and molecules.</li>
+  <li><strong>Multimodal Agentic Systems:</strong> general-purpose agents capable of cross-modal reasoning (vision, DNA/genomics) and complex generation tasks (visual synthesis, drug discovery).</li>
+  <li><strong>Lab-in-the-Loop Scientific Discovery:</strong> LLMs and deep generative models for de novo biomolecular (proteins, RNA) and chemical (small molecules, materials) design, integrated with wet-lab validation.</li>
+  <li><strong>Biosecurity &amp; AI Alignment:</strong> safety evaluation, risk mitigation, and governance for frontier AI systems in biology and chemistry.</li>
   </ul>
 
-  Outside research, I'm a Hip-Hop producer and DJ. Some prod by me: <a href="https://www.bilibili.com/video/BV1fFC1BwEsL/?spm_id_from=333.337.search-card.all.click&amp;vd_source=8ba6457922f5c5309c67a7e905a420c8">PKU Cypher 2025</a>, <a href="https://www.bilibili.com/video/BV11w411G7th/?spm_id_from=333.337.search-card.all.click&amp;vd_source=8ba6457922f5c5309c67a7e905a420c8">PKU Cypher 2023</a>.<br><br>
+  Outside of research, I am a hip-hop producer and DJ. Some of my productions: <a href="https://www.bilibili.com/video/BV1fFC1BwEsL/">PKU Cypher 2025</a> and <a href="https://www.bilibili.com/video/BV11w411G7th/">PKU Cypher 2023</a>.
 
 portrait_url: /assets/images/photos/portrait-2026.jpg
 portrait_caption: >-
@@ -51,17 +51,17 @@ experience:
 - name: Google Research
   logo: /assets/images/badges/google.png
   position: Student Researcher
-  date: May. 2026 - Present
+  date: May 2026 - Dec. 2026
 
 - name: Tsinghua University
   logo: /assets/images/badges/THU_purple.png
-  position: Research Engineer 
-  date: June. 2024 - Jul. 2025
+  position: Research Engineer
+  date: Jun. 2024 - Jul. 2025
 
 - name: Helixon Inc. (Earendil Labs)
   logo: /assets/images/badges/helixon.png
   position: Research Engineer
-  date: Aug. 2021 - May. 2024
+  date: Aug. 2021 - May 2024
 
 - name: Peking University
   logo: /assets/images/badges/PKU_red.png

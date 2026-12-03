@@ -10,6 +10,12 @@
             height="180"
         >
     </div>
+    {% else %}
+    {% assign cover_label = item.cover_text | default: item.title | split: ":" | first | truncatewords: 4 %}
+    <div class="publication-cover publication-cover--placeholder" aria-hidden="true">
+        <i class="fas fa-file-lines"></i>
+        <span>{{ cover_label }}</span>
+    </div>
     {% endif %}
 
     <div class="publication-content">

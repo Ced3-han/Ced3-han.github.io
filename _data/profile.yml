@@ -10,16 +10,16 @@ email: "ced3ljhypc@gmail.com"
 gscholar: a3bwLKMAAAAJ
 github: Ced3-han
 # twitter: Ced3LJH
-# wechat_qrcode: /assets/images/etc/wechat.jpg
-# wechat_prompt: >-
-#   Please tell me your <strong>name</strong> and <strong>affiliation</strong> (current or past) when adding my wechat. Thanks!
+wechat_qrcode: /assets/images/etc/wechat.jpg
+wechat_prompt: >-
+  Please tell me your <strong>name</strong> and <strong>affiliation</strong> (current or past) when adding me on WeChat. Thanks!
 linkedin: jiahan-li-67010a37b
 # orcid: 0000-0000-0000-0000
 
 short_bio: >-
   Hi, I am Jiahan Li (李嘉涵), also known as Ced, a name inspired by the <a href="https://www.nature.com/articles/33163">CED family of proteins</a>. I am a CS Ph.D. student at <a href="https://cims.nyu.edu/dynamic/">NYU Courant</a>, advised by <a href="https://www.linkedin.com/in/rob-fergus-057808364/">Rob Fergus</a> and <a href="https://kyunghyuncho.me/">Kyunghyun Cho</a>, and I also work closely with <a href="https://jimmylba.github.io/">Jimmy Ba</a> and <a href="https://med.nyu.edu/faculty/shunzhi-wang">Shunzhi Wang</a>. I was a Student Researcher at <a href="https://research.google/">Google Research</a> working on generative modeling, and I collaborate closely with <a href="https://deepmind.google/">Google DeepMind</a> on science evaluations.<br><br>
 
-  Previously, I received my B.S. from Yuanpei College at Peking University in 2023. I spent three years at <a href="https://www.earendil.bio/">Helixon (Earendil Labs)</a>, where I worked with <a href="https://jianpeng.web.engr.illinois.edu/">Jian Peng</a> and <a href="https://majianzhu.com/">Jianzhu Ma</a> on full-stack antibody discovery, covering both the dry lab (computational design) and the wet lab (high-throughput screening and validation). I have also worked closely with <a href="https://www.phys.tsinghua.edu.cn/phyen/info/1068/1453.htm">Wenhui Duan</a> on AI for materials discovery. Before college, I studied biology and won a gold medal at the Chinese National Biology Olympiad.<br><br>
+  Previously, I received my B.S. from <a href="https://yuanpei.pku.edu.cn/">Yuanpei College</a> at <a href="https://www.pku.edu.cn/">Peking University</a> in 2023. I spent three years at <a href="https://www.earendil.bio/">Helixon (Earendil Labs)</a>, where I worked with <a href="https://jianpeng.web.engr.illinois.edu/">Jian Peng</a> and <a href="https://majianzhu.com/">Jianzhu Ma</a> on full-stack antibody discovery, covering both the dry lab (computational design) and the wet lab (high-throughput screening and validation). I have also worked closely with <a href="https://www.phys.tsinghua.edu.cn/phyen/info/1068/1453.htm">Wenhui Duan</a> on AI for materials discovery. Before college, I studied biology and won a gold medal at the Chinese National Biology Olympiad.<br><br>
 
   <strong>Research Interests</strong><br>
   I build generative models and agentic systems for multimodal intelligence and AI for Science, with a focus on:
@@ -38,32 +38,38 @@ portrait_caption: >-
 
 education:
 - name: NYU Courant Institute
+  url: https://cims.nyu.edu/
   logo: /assets/images/badges/nyu.png
   position: Ph.D. in Computer Science
   date: Sep. 2025 - Present
 
 - name: Peking University
+  url: https://www.pku.edu.cn/
   logo: /assets/images/badges/PKU_red.png
   position: B.S. in Data Science
   date: Sep. 2019 - Jul. 2023
 
 experience:
 - name: Google Research
+  url: https://research.google/
   logo: /assets/images/badges/google.png
   position: Student Researcher
   date: May 2026 - Dec. 2026
 
 - name: Tsinghua University
+  url: https://www.tsinghua.edu.cn/en/
   logo: /assets/images/badges/THU_purple.png
   position: Research Engineer
   date: Jun. 2024 - Jul. 2025
 
 - name: Helixon Inc. (Earendil Labs)
+  url: https://www.earendil.bio/
   logo: /assets/images/badges/helixon.png
   position: Research Engineer
   date: Aug. 2021 - May 2024
 
 - name: Peking University
+  url: https://www.pku.edu.cn/
   logo: /assets/images/badges/PKU_red.png
   position: Research Intern
   date: Mar. 2021 - Aug. 2021

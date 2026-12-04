@@ -15,7 +15,7 @@
                     <span class="timeline-monogram" aria-hidden="true">{{ item.abbr }}</span>
                     {% endif %}
                     <div class="timeline-content">
-                        <div class="timeline-title">{{ item.name }}</div>
+                        <div class="timeline-title">{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</div>
                         {% if item.dept %}<div class="timeline-detail">{{ item.dept }}</div>{% endif %}
                         <div class="timeline-meta">
                             <span>{{ item.position }}</span>
@@ -43,7 +43,7 @@
                     <span class="timeline-monogram" aria-hidden="true">{{ item.abbr }}</span>
                     {% endif %}
                     <div class="timeline-content">
-                        <div class="timeline-title">{{ item.name }}</div>
+                        <div class="timeline-title">{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</div>
                         {% if item.dept %}<div class="timeline-detail">{{ item.dept }}</div>{% endif %}
                         <div class="timeline-meta">
                             <span>{{ item.position }}</span>

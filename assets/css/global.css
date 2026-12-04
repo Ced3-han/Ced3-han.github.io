@@ -373,6 +373,14 @@ img {
     line-height: 1.3;
 }
 
+.timeline-title a {
+    color: inherit;
+}
+
+.timeline-title a:hover {
+    color: var(--accent);
+}
+
 .timeline-detail,
 .timeline-meta {
     color: var(--muted);

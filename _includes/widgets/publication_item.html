@@ -4,10 +4,9 @@
     <div class="publication-cover">
         <img
             src="{{ item.cover | relative_url }}"
-            alt="Figure from {{ item.title }}"
+            alt="Figure from {{ item.title | escape }}"
             loading="lazy"
-            width="300"
-            height="180"
+            decoding="async"
         >
     </div>
     {% else %}

@@ -2,7 +2,7 @@
 title:          "Probe What-If Worlds Before You Ship: Persona Simulation for Real-World Decision Making"
 date:           2026-11-10 00:01:00 -0500
 selected:       false
-cover_text:     "Persona Simulation"
+cover:          /assets/images/covers/2026-persona.jpg
 pub:            "arXiv preprint"
 pub_date:       "2026"
 

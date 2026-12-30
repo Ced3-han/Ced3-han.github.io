@@ -20,6 +20,7 @@ authors:
 - Jian Peng
 - Jianzhu Ma
 links:
-  Paper: https://openreview.net/forum?id=zDC3iCBxJb
+  Paper: https://arxiv.org/abs/2501.15055
   AlphaXiv: https://www.alphaxiv.org/abs/2501.15055
+  Proceedings: https://openreview.net/forum?id=zDC3iCBxJb
 ---

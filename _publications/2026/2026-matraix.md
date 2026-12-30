@@ -2,7 +2,7 @@
 title:          "MatrAIx: Simulating the World with 8.3 Billion Persona Agents"
 date:           2026-08-04 00:01:00 -0400
 selected:       false
-cover_text:     "MatrAIx"
+cover:          /assets/images/covers/2026-matraix.jpg
 pub:            "arXiv preprint"
 pub_date:       "2026"
 pub_last:       ' <span class="badge badge-pill badge-publication badge-info">Submitted to Nature</span>'

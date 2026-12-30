@@ -22,10 +22,9 @@ authors:
   - Rob Fergus
   - Kyunghyun Cho
 links:
+  Paper: https://arxiv.org/abs/2610.28801
+  AlphaXiv: https://www.alphaxiv.org/abs/2610.28801
   Project page: https://ced3-han.github.io/JUICE-Website/
   Code: https://github.com/Ced3-han/JUICE-Code
   Weights: https://huggingface.co/collections/CedLJH/juice
-  # On launch day, add the arXiv links:
-  # Paper: https://arxiv.org/abs/XXXX.XXXXX
-  # AlphaXiv: https://www.alphaxiv.org/abs/XXXX.XXXXX
 ---

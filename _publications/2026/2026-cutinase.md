@@ -3,7 +3,7 @@ title:          "Engineered Leaf-Branch Compost Cutinase for Sustainable Polymer
 date:           2026-07-01 00:01:00 -0400
 selected:       false
 cover_text:     "LCC Cutinase"
-pub:            "Manuscript"
+pub:            "AIChE Annual Meeting"
 pub_date:       "2026"
 
 authors:

@@ -18,6 +18,10 @@ num_selected: 10
 {% endif %}
 {% endif %}
 
+{% if site.data.display.homepage.show_recent_posts %}
+{% include widgets/writing_card.html limit=2 title='Recent Writing' %}
+{% endif %}
+
 {% if site.data.display.homepage.show_selected_publications %}
 {% assign pubs = site.publications | sort: "date" | reverse | where: "selected", true %}
 {% 

@@ -13,19 +13,34 @@ description: Research notes, technical writing, and occasional reflections from 
 </header>
 
 {% if site.posts.size > 0 %}
-<div class="blog-grid">
+<div class="blog-grid{% if site.posts.size == 1 %} blog-grid--single{% endif %}">
     {% for post in site.posts %}
-    <a class="blog-card" href="{% if post.external_url %}{{ post.external_url }}{% else %}{{ post.url | relative_url }}{% endif %}">
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
+    {% assign is_bilingual = false %}
+    {% if post.bilingual or post.languages.size > 1 %}
+        {% assign is_bilingual = true %}
+    {% endif %}
+    <a class="blog-card" href="{% if post.external_url %}{{ post.external_url }}{% else %}{{ post.url | relative_url }}{% endif %}"{% if post.external_url %} target="_blank" rel="noopener noreferrer"{% endif %}>
+        <div class="blog-card-meta">
+            <span class="blog-card-date">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
+                {% if post.reading_time %}
+                {% assign rt_str = post.reading_time | append: '' %}
+                <span> · {{ rt_str }}{% unless rt_str contains 'min' %} min read{% endunless %}</span>
+                {% endif %}
+            </span>
+            {% if is_bilingual %}
+            <span class="lang-badge" aria-label="Available in English and Chinese">EN · 中文</span>
+            {% endif %}
+        </div>
         <h2>{{ post.title }}</h2>
-        <p>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 150 }}</p>
+        <p>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 185 }}</p>
         <div class="blog-card-footer">
             <div class="blog-tags">
-                {% for tag in post.tags limit:2 %}
+                {% for tag in post.tags limit:3 %}
                 <span class="blog-tag">{{ tag }}</span>
                 {% endfor %}
             </div>
-            <span>Read <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            <span class="card-read-link">Read <i class="fas {% if post.external_url %}fa-arrow-up-right-from-square{% else %}fa-arrow-right{% endif %}" aria-hidden="true"></i></span>
         </div>
     </a>
     {% endfor %}

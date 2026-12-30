@@ -2,7 +2,7 @@
 title:          "Smoothing Dark Areas in Molecular Latent Diffusion"
 date:           2026-06-11 00:01:00 -0400
 selected:       false
-cover_text:     "Molecular Latent Diffusion"
+cover:          /assets/images/covers/2026-darkareas.jpg
 pub:            "arXiv preprint"
 pub_date:       "2026"
 

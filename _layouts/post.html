@@ -9,6 +9,9 @@ layout: default
         <div class="post-meta">
             <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
             {% if page.reading_time %}<span> · {{ page.reading_time }} min read</span>{% endif %}
+            {% if page.bilingual or page.languages.size > 1 %}
+            <span class="lang-badge ml-2">EN · 中文</span>
+            {% endif %}
         </div>
         {% if page.tags %}
         <div class="post-tags" aria-label="Article tags">
@@ -26,7 +29,12 @@ layout: default
 
 <nav class="post-navigation" aria-label="Blog navigation">
     <a href="{{ '/blog/' | relative_url }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> All posts</a>
-    {% if page.previous %}
-    <a href="{{ page.previous.url | relative_url }}">Previous post <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-    {% endif %}
+    <div class="post-navigation-adjacent">
+        {% if page.next %}
+        <a href="{{ page.next.url | relative_url }}">Newer post <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        {% endif %}
+        {% if page.previous %}
+        <a href="{{ page.previous.url | relative_url }}">Older post <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        {% endif %}
+    </div>
 </nav>

@@ -7,6 +7,7 @@ pub_date:       "2025"
 
 abstract: >-
   A unified view of continuous-state discrete flow matching through α-representations of probabilities, with a family of models that are optimal under the information geometry of the statistical manifold.
+cover:          /assets/images/covers/2025-alphaflow.jpg
 authors:
   - Chaoran Cheng
   - Jiahan Li

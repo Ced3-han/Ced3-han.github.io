@@ -1,0 +1,48 @@
+{% assign posts_limit = include.limit | default: 2 %}
+{% assign recent_posts = site.posts | slice: 0, posts_limit %}
+{% if recent_posts.size > 0 %}
+<section class="featured-writing" aria-labelledby="recent-writing-heading">
+    <div class="section-header">
+        <div>
+            <p class="eyebrow">Blog</p>
+            <h2 id="recent-writing-heading">{% if include.title %}{{ include.title }}{% else %}Recent Writing{% endif %}</h2>
+        </div>
+        <a class="text-link" href="{{ '/blog/' | relative_url }}">
+            All posts <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <div class="writing-grid{% if recent_posts.size == 1 %} writing-grid--single{% endif %}">
+        {% for post in recent_posts %}
+        {% assign is_bilingual = false %}
+        {% if post.bilingual or post.languages.size > 1 %}
+            {% assign is_bilingual = true %}
+        {% endif %}
+        <a class="writing-item" href="{% if post.external_url %}{{ post.external_url }}{% else %}{{ post.url | relative_url }}{% endif %}"{% if post.external_url %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            <div class="writing-item-meta">
+                <span class="writing-item-date">
+                    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+                    {% if post.reading_time %}
+                    {% assign rt_str = post.reading_time | append: '' %}
+                    <span> · {{ rt_str }}{% unless rt_str contains 'min' %} min read{% endunless %}</span>
+                    {% endif %}
+                </span>
+                {% if is_bilingual %}
+                <span class="lang-badge" aria-label="Available in English and Chinese">EN · 中文</span>
+                {% endif %}
+            </div>
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 155 }}</p>
+            <div class="writing-item-footer">
+                <div class="blog-tags">
+                    {% for tag in post.tags limit:2 %}
+                    <span class="blog-tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                <span class="card-read-link">Read <i class="fas {% if post.external_url %}fa-arrow-up-right-from-square{% else %}fa-arrow-right{% endif %}" aria-hidden="true"></i></span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

@@ -4,8 +4,8 @@
   'use strict';
   const ASSET_BASE = (window.BLOG_ASSET_BASE || '/assets/blog/can-llms-design-protein-binders').replace(/\/$/, '');
   const BLOG_TITLES = window.BLOG_TITLES || {
-    en: 'Can LLMs Design Protein Binders? — Jiahan Li',
-    zh: '通用大模型能设计蛋白结合剂吗？ — Jiahan Li'
+    en: 'Can LLMs Really Design Protein Binders? — Jiahan Li',
+    zh: '通用大模型真的能设计蛋白结合剂吗？ — Jiahan Li'
   };
   let DATA = null;
   const PDBS = {};

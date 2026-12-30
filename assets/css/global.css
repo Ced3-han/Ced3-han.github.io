@@ -454,6 +454,18 @@ img {
     grid-template-columns: 1fr;
 }
 
+.writing-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.writing-grid--three .writing-item {
+    padding: 1.2rem 1.3rem;
+}
+
+.writing-grid--three .writing-item h3 {
+    font-size: 1.06rem;
+}
+
 .writing-item {
     display: flex;
     flex-direction: column;
@@ -1026,6 +1038,12 @@ img {
     white-space: nowrap;
 }
 
+@media (max-width: 991.98px) {
+    .writing-grid--three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 767.98px) {
     body {
         padding-top: 5.25rem;
@@ -1080,7 +1098,8 @@ img {
         padding-left: 15px;
     }
 
-    .writing-grid {
+    .writing-grid,
+    .writing-grid--three {
         grid-template-columns: 1fr;
     }
 

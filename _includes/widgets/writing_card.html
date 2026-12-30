@@ -1,4 +1,4 @@
-{% assign posts_limit = include.limit | default: 2 %}
+{% assign posts_limit = include.limit | default: 3 %}
 {% assign recent_posts = site.posts | slice: 0, posts_limit %}
 {% if recent_posts.size > 0 %}
 <section class="featured-writing" aria-labelledby="recent-writing-heading">
@@ -12,7 +12,7 @@
         </a>
     </div>
 
-    <div class="writing-grid{% if recent_posts.size == 1 %} writing-grid--single{% endif %}">
+    <div class="writing-grid{% if recent_posts.size == 1 %} writing-grid--single{% elsif recent_posts.size >= 3 %} writing-grid--three{% endif %}">
         {% for post in recent_posts %}
         {% assign is_bilingual = false %}
         {% if post.bilingual or post.languages.size > 1 %}

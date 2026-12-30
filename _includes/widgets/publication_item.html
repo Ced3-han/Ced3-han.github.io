@@ -26,12 +26,14 @@
         {% endif %}
 
         {% if item.links %}
-        <div class="publication-links" aria-label="Links for {{ item.title }}">
+        <div class="publication-links" aria-label="Links for {{ item.title | escape }}">
             {% for link in item.links %}
-            {% if link[1].url %}
-            <a target="{{ link[1]['target'] | default: '_blank' }}" rel="noopener noreferrer" href="{{ link[1]['url'] }}">{{ link[0] }}</a>
+            {% assign link_url = link[1].url | default: link[1] %}
+            {% assign link_first_char = link_url | slice: 0, 1 %}
+            {% if link_first_char == '/' %}
+            <a href="{{ link_url | relative_url }}">{{ link[0] }}</a>
             {% else %}
-            <a target="_blank" rel="noopener noreferrer" href="{{ link[1] }}">{{ link[0] }}</a>
+            <a target="{{ link[1]['target'] | default: '_blank' }}" rel="noopener noreferrer" href="{{ link_url }}">{{ link[0] }}</a>
             {% endif %}
             {% endfor %}
         </div>

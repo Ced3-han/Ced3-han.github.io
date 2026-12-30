@@ -29,6 +29,8 @@ tags:
 <option value="#act-2-trajectories" data-zh="2. 轨迹规律与三维案例" data-en="2. Trajectories &amp; 3D Cases">2. Trajectories &amp; 3D Cases</option>
 <option value="#act-3-findings" data-zh="3. 六个核心发现" data-en="3. Six Core Findings">3. Six Core Findings</option>
 <option value="#act-4-outlook" data-zh="4. 未来方向" data-en="4. Looking Ahead">4. Looking Ahead</option>
+<option value="#outlook-e-rl" data-zh="4e. 从评测走向多轮强化学习" data-en="4e. Benchmarks to Multi-Turn RL">4e. Benchmarks to Multi-Turn RL</option>
+<option value="#outlook-f-open-models" data-zh="4f. 面向生物的开源模型" data-en="4f. Open-Weight Bio Models">4f. Open-Weight Bio Models</option>
 <option value="#appendix-methods" data-zh="方法与附录" data-en="Methods &amp; Data">Methods &amp; Data</option>
 <option value="#references" data-zh="参考文献" data-en="References">References</option>
     </select>
@@ -66,6 +68,8 @@ tags:
 <a class="toc-link toc-h3" href="#outlook-b-tools"><span class="zh">b. 当下即可落地的混合工具链</span><span class="en">b. Stronger Hybrids for Today&#x27;s Campaigns</span></a>
 <a class="toc-link toc-h3" href="#outlook-c-verifiers"><span class="zh">c. 贴近湿实验的下一代评估器</span><span class="en">c. Verifiers Grounded in the Wet Lab</span></a>
 <a class="toc-link toc-h3" href="#outlook-d-benchmarks"><span class="zh">d. 让评测真正指路的四个习惯</span><span class="en">d. Four Habits for Trustworthy Benchmarks</span></a>
+<a class="toc-link toc-h3" href="#outlook-e-rl"><span class="zh">e. 从评测基准走向多轮强化学习</span><span class="en">e. From Benchmarks to Multi-Turn RL</span></a>
+<a class="toc-link toc-h3" href="#outlook-f-open-models"><span class="zh">f. 面向生物、蛋白与 DNA 的开源模型</span><span class="en">f. Stronger Open-Weight Models for Biology</span></a>
 <a class="toc-link toc-h2" href="#appendix-methods"><span class="zh">方法与附录</span><span class="en">Methods &amp; Data</span></a>
 <a class="toc-link toc-h3" href="#references"><span class="zh">参考文献与 BibTeX</span><span class="en">References &amp; BibTeX</span></a>
     </nav>
@@ -865,6 +869,11 @@ tags:
   </div>
   <div class="tbl-caption"><span class="zh">表 5：让蛋白结合剂评测更可靠、更贴近真实的四个习惯。</span><span class="en">Table 5: Four habits for reliable, reality-grounded binder benchmarks.</span></div>
 </div>
+<h3 class="sec-h3" id="outlook-e-rl"><span class="zh">e. 从评测基准走向多轮强化学习</span><span class="en">e. From Benchmarks to Multi-Turn RL</span></h3>
+<p class="prose-block"><span class="zh">静态基准测出的是模型当下的零样本能力。更进一步的思路，是把 <a class="inline-ext" href="https://github.com/Ced3-han/ProtSandbox" target="_blank" rel="noopener">ProtSandbox</a> 这类蛋白设计沙盒改造成多轮强化学习环境。模型不必再只靠固定提示临场发挥，而是直接从长程编码、工具调度与反复结构精修的完整轨迹中学习。</span><span class="en">Static benchmarks tell us what today&#x27;s models can do zero-shot. The natural next move is turning protein-design sandboxes like <a class="inline-ext" href="https://github.com/Ced3-han/ProtSandbox" target="_blank" rel="noopener">ProtSandbox</a> into multi-turn reinforcement learning environments. Instead of relying on fixed prompts, agents would learn directly from long-horizon trajectories across coding, tool orchestration, and iterative structural refinement.</span></p>
+<p class="prose-block"><span class="zh">把这条训练闭环真正跑通，会正面撞上科学强化学习里最棘手的开放难题。Boltz-2、ESMFold2、ipSAE 与 ipTM 这类计算评估器终究只是代理奖励，而非真实的物理结合。正如换尺子实验所揭示的，一旦对着代理奖励用力优化，模型就会钻进评估器的盲区并触发奖励黑客行为。真实湿实验测量的是物理真相，却伴随高昂成本、漫长周期与不可忽视的实验噪声。如何在低噪声代理信号与高噪声湿实验真值之间挑选、组合并校准奖励，依然是悬而未决的核心难题。</span><span class="en">Making that training work exposes one of the hardest open problems in scientific RL. Computational verifiers such as Boltz-2, ESMFold2, ipSAE, and ipTM are proxy rewards rather than physical binding. As our ruler-flip experiments showed, pushing hard against any proxy reward invites blind spots and reward hacking. Real wet-lab assays measure physical truth, yet they carry substantial experimental noise alongside high cost and slow turnaround. Choosing, combining, and calibrating verification signals that bridge clean proxies and noisy experimental ground truth remains an open frontier.</span></p>
+<h3 class="sec-h3" id="outlook-f-open-models"><span class="zh">f. 面向生物、蛋白与 DNA 的开源模型</span><span class="en">f. Stronger Open-Weight Models for Biology</span></h3>
+<p class="prose-block"><span class="zh">要把评测沙盒变成可训练的多轮强化学习环境，同样离不开足够强的开源权重模型，让学术界与工程社区能够自由检查、后训练并持续迭代。目前开源模型在生物学、蛋白与 DNA 领域仍有很大的成长空间，无论在生物先验、序列与结构推理，还是专业科学工具的熟练度上，都还落后于闭源前沿。不过开源模型在代码与推理上的追赶速度有目共睹。未来一两代开源模型有望明显补齐这些生物短板，真正打开大规模开放科学强化学习的大门。</span><span class="en">Turning benchmarks into trainable RL environments also depends on strong open-weight models that the research community can inspect, post-train, and iterate on freely. Today&#x27;s open-weight models still have substantial room to grow across biology, proteins, and DNA. Their sequence and structure reasoning, biological priors, and fluency with scientific tools still trail the proprietary frontier. Even so, open-weight capabilities have been climbing rapidly across code and reasoning. Over the next one or two generations, stronger open-weight models should close much of this biology gap and unlock open scientific RL at scale.</span></p>
 <p class="prose-block"><span class="zh">今天的前沿大模型已经能指挥一场完整的蛋白设计，也能在几分钟里写出漂亮的物理引擎代码。它们唯独还缺一样东西：感知两个三维表面能否贴合的触觉。把这份三维触觉真正交到模型手里，看看一个早已懂得蛋白如何独自折叠的系统，能否学会两个蛋白如何彼此相遇，正是前方最激动人心的实验。</span><span class="en">Today&#x27;s frontier models can already direct a full protein-design campaign and write working physics code in minutes. What they still lack is a sense of touch between two 3D surfaces. Giving them that feedback directly, and testing whether a model that already knows how one protein folds can learn how two proteins meet, is the experiment worth running next.</span></p>
 <h2 class="sec-h2" id="appendix-methods"><span class="zh">方法与靶点附录</span><span class="en">Methods and Data</span></h2>
 <h3 class="sec-h3" id="app-1-protocol"><span class="zh">实验协议</span><span class="en">Experimental Protocol</span></h3>

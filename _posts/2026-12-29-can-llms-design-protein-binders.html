@@ -1,0 +1,970 @@
+---
+layout: research_blog
+navbar_title: Blog
+title: "Can LLMs Design Protein Binders?"
+title_zh: "通用大模型能设计蛋白结合剂吗？"
+date: 2026-12-29 12:00:00 -0500
+permalink: /blog/2026/12/29/can-llms-design-protein-binders/
+description: "We tested six frontier LLMs across 23 hidden targets and three routes: Bio-ML Tools, Physics Code, and Direct LLM."
+image: /assets/blog/can-llms-design-protein-binders/img/hero_complex_bound.jpg
+asset_base: /assets/blog/can-llms-design-protein-binders
+bilingual: true
+featured: true
+languages:
+  - EN
+  - 中文
+reading_time: 18
+tags:
+  - Protein Design
+  - AI Agents
+  - Benchmark
+---
+
+<div class="essay-topbar" role="region" aria-label="Essay controls">
+  <div class="header-inner">
+    <a class="brand-wordmark" href="#top"><span class="zh">结合剂图谱</span><span class="en">Binder Atlas</span></a>
+    <select id="mobile-chapter-pill" class="mobile-chapter-pill" aria-label="Jump to section">
+<option value="#top" data-zh="概览" data-en="Overview">Overview</option>
+<option value="#act-1-basics" data-zh="1. 问题与三条路线" data-en="1. Problem &amp; Three Routes">1. Problem &amp; Three Routes</option>
+<option value="#act-2-trajectories" data-zh="2. 轨迹规律与三维案例" data-en="2. Trajectories &amp; 3D Cases">2. Trajectories &amp; 3D Cases</option>
+<option value="#act-3-findings" data-zh="3. 六个核心发现" data-en="3. Six Core Findings">3. Six Core Findings</option>
+<option value="#act-4-outlook" data-zh="4. 未来方向" data-en="4. Looking Ahead">4. Looking Ahead</option>
+<option value="#appendix-methods" data-zh="方法与附录" data-en="Methods &amp; Data">Methods &amp; Data</option>
+<option value="#references" data-zh="参考文献" data-en="References">References</option>
+    </select>
+    <div class="header-right">
+      <a class="header-ext-link" href="https://github.com/Ced3-han/ProtSandbox" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+      <a class="header-ext-link" href="https://huggingface.co/datasets/CedLJH/Binder-Traj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/></svg><span>Hugging Face</span></a>
+      <a class="header-methods" href="#appendix-methods">
+        <span class="zh">数据与方法</span><span class="en">Methods</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Language toggle">
+        <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-set-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<div class="page-shell">
+  <aside class="toc-aside" aria-label="Table of contents">
+    <nav class="toc-nav">
+<a class="toc-link toc-top active" href="#top"><span class="zh">概览</span><span class="en">Overview</span></a>
+<a class="toc-link toc-h2" href="#act-1-basics"><span class="zh">1. 问题与三条路线</span><span class="en">1. Problem &amp; Three Routes</span></a>
+<a class="toc-link toc-h2" href="#act-2-trajectories"><span class="zh">2. 轨迹规律与三维案例</span><span class="en">2. Trajectories &amp; 3D Cases</span></a>
+<a class="toc-link toc-h3" href="#act-2-1-studio"><span class="zh">近看六个真实设计</span><span class="en">Six Designs Up Close</span></a>
+<a class="toc-link toc-h2" href="#act-3-findings"><span class="zh">3. 六个核心发现</span><span class="en">3. Six Core Findings</span></a>
+<a class="toc-link toc-h3" href="#finding-a-tools"><span class="zh">a. 会指挥，还得有乐队</span><span class="en">a. The Conductor Needs an Orchestra</span></a>
+<a class="toc-link toc-h3" href="#finding-b-physics"><span class="zh">b. 几何漂亮，却缺折叠反馈</span><span class="en">b. Neat Geometry, Missing Fold Feedback</span></a>
+<a class="toc-link toc-h3" href="#finding-c-direct"><span class="zh">c. 懂折叠语法，摸不到三维界面</span><span class="en">c. Fluent in Folding, Blind to Contact</span></a>
+<a class="toc-link toc-h3" href="#finding-d-memory"><span class="zh">d. 认出靶点，不等于会设计</span><span class="en">d. Recognizing Is Not Designing</span></a>
+<a class="toc-link toc-h3" href="#finding-e-verifiers"><span class="zh">e. 换一把尺子，换一位冠军</span><span class="en">e. Change the Ruler, Change the Winner</span></a>
+<a class="toc-link toc-h3" href="#finding-f-feedback"><span class="zh">f. 补齐缺失的反馈闭环</span><span class="en">f. Closing the Feedback Loop</span></a>
+<a class="toc-link toc-h2" href="#act-4-outlook"><span class="zh">4. 未来方向</span><span class="en">4. Looking Ahead</span></a>
+<a class="toc-link toc-h3" href="#outlook-a-models"><span class="zh">a. 教通用模型感知三维</span><span class="en">a. Teaching Models to Sense in 3D</span></a>
+<a class="toc-link toc-h3" href="#outlook-b-tools"><span class="zh">b. 当下即可落地的混合工具链</span><span class="en">b. Stronger Hybrids for Today&#x27;s Campaigns</span></a>
+<a class="toc-link toc-h3" href="#outlook-c-verifiers"><span class="zh">c. 贴近湿实验的下一代评估器</span><span class="en">c. Verifiers Grounded in the Wet Lab</span></a>
+<a class="toc-link toc-h3" href="#outlook-d-benchmarks"><span class="zh">d. 让评测真正指路的四个习惯</span><span class="en">d. Four Habits for Trustworthy Benchmarks</span></a>
+<a class="toc-link toc-h2" href="#appendix-methods"><span class="zh">方法与附录</span><span class="en">Methods &amp; Data</span></a>
+<a class="toc-link toc-h3" href="#references"><span class="zh">参考文献与 BibTeX</span><span class="en">References &amp; BibTeX</span></a>
+    </nav>
+  </aside>
+
+  <main class="article-main">
+<header class="article-header" id="top">
+  <div class="article-kicker">
+    <span><span class="zh">研究随笔</span><span class="en">Research Essay</span></span>
+    <span class="kicker-sep" aria-hidden="true"></span>
+    <span><span class="zh">2026 年 12 月</span><span class="en">December 2026</span></span>
+  </div>
+  <h1 class="article-title"><span class="zh">通用大模型能设计蛋白结合剂吗？</span><span class="en">Can LLMs Design Protein Binders?</span></h1>
+  <p class="article-subtitle"><span class="zh">我们给六款前沿模型出了同一套考题：23 个匿名靶点，三条设计路线。调用生物工具时，它们超过一半都能做出全新结合剂；离开生物工具后，几乎所有过关样本都只是在复现自然界。</span><span class="en">We gave six frontier models 23 hidden targets and three ways to design a binder. Paired with biological tools, they succeeded more than half the time; without them, almost every hit was a memory of nature.</span></p>
+  <div class="article-byline">Jiahan Li, Rob Fergus, Kyunghyun Cho</div>
+  <div class="article-affiliation"><span class="zh">纽约大学（New York University）</span><span class="en">New York University</span></div>
+  <div class="article-links-row">
+    <a class="article-res-link" href="https://github.com/Ced3-han/ProtSandbox" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span><span class="zh">GitHub 代码</span><span class="en">GitHub Code</span></span></a>
+    <a class="article-res-link" href="https://huggingface.co/datasets/CedLJH/Binder-Traj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/></svg><span><span class="zh">Hugging Face 数据集</span><span class="en">Hugging Face Dataset</span></span></a>
+  </div>
+</header>
+
+<section class="hero-card breakout" aria-label="Headline binder design verdict">
+  <div class="hero-card-left">
+    <div class="hero-img-frame">
+      <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/hero_complex_bound.jpg' | relative_url }}" alt="Designed protein binder docked onto a blinded disease target" loading="eager" decoding="async" />
+      <span class="hero-callout hero-callout-target"><span class="zh">靶点表面</span><span class="en">Target surface</span></span>
+      <span class="hero-callout hero-callout-binder"><span class="zh">从头设计结合剂</span><span class="en">Designed binder</span></span>
+    </div>
+    <div class="hero-img-foot">
+      <span class="zh">陌生靶点 AMBP 上的真实从头设计复合物 · 双预测器位点偏差 0.60 Å</span><span class="en">De novo binder on unseen target AMBP · 0.60 Å dual-predictor agreement</span>
+    </div>
+  </div>
+  <div class="hero-card-right">
+    <div class="hero-verdict-head">
+      <span class="zh">从头设计通过率</span><span class="en">De novo pass rate</span>
+    </div>
+    <div class="hero-verdict-sub">
+      <span class="zh">通过 Boltz-2 与 ESMFold2 独立验证、PDB 查重原创且结合位点偏差小于 5 Å</span><span class="en">Verified by Boltz-2 and ESMFold2, cleared of PDB recall, and matched within 5 Å</span>
+    </div>
+    <div class="hero-bars">
+      <button type="button" class="hero-bar-row" data-hero-route="harness">
+        <div class="hero-bar-top">
+          <span class="hero-route-name" style="color:#0D5C57"><span class="zh">生物工具流</span><span class="en">Bio-ML Tools</span></span>
+          <span class="hero-route-val" style="color:#0D5C57"><strong class="hero-pct" data-target="53.0">53.0%</strong> <span class="hero-route-frac">355 / 670</span></span>
+        </div>
+        <div class="hero-track"><div class="hero-fill" data-target-w="53.0" style="width:53.0%;background:#0D5C57"></div></div>
+      </button>
+      <button type="button" class="hero-bar-row" data-hero-route="baseline">
+        <div class="hero-bar-top">
+          <span class="hero-route-name" style="color:#A44B10"><span class="zh">物理代码流</span><span class="en">Physics Code</span></span>
+          <span class="hero-route-val" style="color:#A44B10"><strong class="hero-pct" data-target="0.2">0.2%</strong> <span class="hero-route-frac">1 / 615</span></span>
+        </div>
+        <div class="hero-track"><div class="hero-fill" data-target-w="0.6" style="width:0.6%;background:#A44B10"></div></div>
+      </button>
+      <button type="button" class="hero-bar-row" data-hero-route="llm">
+        <div class="hero-bar-top">
+          <span class="hero-route-name" style="color:#54358A"><span class="zh">纯模型直出</span><span class="en">Direct LLM</span></span>
+          <span class="hero-route-val" style="color:#8C867B"><strong class="hero-pct" data-target="0.0">0.0%</strong> <span class="hero-route-frac">0 / 670</span></span>
+        </div>
+        <div class="hero-track"><div class="hero-fill" data-target-w="0" style="width:0%;background:#54358A"></div></div>
+      </button>
+    </div>
+    <div class="hero-scale-note">
+      <span class="zh">六款前沿模型 · 23 个匿名靶点 · 414 次主实验盲测</span><span class="en">Six frontier models · 23 hidden targets · 414 primary blind runs</span>
+    </div>
+    <a class="hero-jump" href="#widget-W0">
+      <span class="zh">观看三条路线的交互式工作流动画 ↓</span><span class="en">Explore the interactive route workflow animation ↓</span>
+    </a>
+  </div>
+</section>
+
+<section class="key-takeaways breakout" id="key-takeaways" aria-label="Key Takeaways">
+  <div class="kt-head">
+    <div class="exhibit-eyebrow"><span class="zh">核心要点</span><span class="en">KEY TAKEAWAYS</span></div>
+    <div class="kt-sub"><span class="zh">四句话读懂这项盲测的核心结论</span><span class="en">Four ideas that summarize the blind test</span></div>
+  </div>
+  <div class="kt-grid"><div class="kt-item"><div class="kt-num">01</div><div class="kt-content"><div class="kt-lead"><span class="zh">通用大模型已是出色的指挥，但还不是独立设计师。</span><span class="en">Language models are strong conductors, not yet solo designers.</span></div><p class="kt-body"><span class="zh">配上专用蛋白设计网络后，前沿模型超过一半的尝试都能做出全新结合剂，而且在自然界没有近亲的陌生靶点上表现最好。</span><span class="en">Paired with specialized protein-design networks, frontier models create original binders on more than half of their attempts, and they perform best on unseen targets with no close relative in nature.</span></p></div></div><div class="kt-item"><div class="kt-num">02</div><div class="kt-content"><div class="kt-lead"><span class="zh">离开生物工具，多数亮眼通过其实来自记忆。</span><span class="en">Without tools, most apparent wins come from memory.</span></div><p class="kt-body"><span class="zh">不用生物工具却过关的序列，十有九条只是复现了天然蛋白。去掉这些复制品后，几乎什么都不剩。</span><span class="en">Nine in ten passing sequences from tool-free runs copied natural proteins. Set those aside and almost nothing remains.</span></p></div></div><div class="kt-item"><div class="kt-num">03</div><div class="kt-content"><div class="kt-lead"><span class="zh">学会折叠不难，让两个三维表面贴合才是真难关。</span><span class="en">Folding is learnable; fitting two surfaces together is the real hurdle.</span></div><p class="kt-body"><span class="zh">模型直接写出的序列近半数能稳定折叠，但原创序列没有一条真正结合。物理脚本卡得更早。换上神经序列设计，约一小时 GPU 就能把折叠率从 24% 升至 73%，可刚性骨架依然贴不上平坦的极性表面。</span><span class="en">Nearly half of the sequences models write directly fold cleanly, yet none of the original ones bind. Physics scripts stall even earlier. A neural sequence designer lifts their folding from 24% to 73% in about one GPU-hour, but rigid backbones still cannot fit flat polar surfaces.</span></p></div></div><div class="kt-item"><div class="kt-num">04</div><div class="kt-content"><div class="kt-lead"><span class="zh">换一把尺子，榜单就会重写。</span><span class="en">Change the ruler, and the leaderboard rewrites itself.</span></div><p class="kt-body"><span class="zh">序列一字不改，只换一条已发表的筛选门槛，物理代码流就会从 0.2% 虚高到 58.1%，榜首也会在四款模型间轮流易主。序列不变，尺子一换，冠军就换人。</span><span class="en">Keep every amino acid fixed and swap one published cutoff: Physics Code inflates from 0.2% to 58.1%, and four different models take turns at first place. Same sequences, different ruler, different champion.</span></p></div></div></div>
+</section>
+<h2 class="sec-h2" id="act-1-basics"><span class="sec-idx" aria-hidden="true">01</span><span class="zh">什么是蛋白结合剂设计？</span><span class="en">What Is Protein Binder Design?</span></h2>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">设计<button type="button" class="sn-trigger" data-sn-key="binder" aria-expanded="false" title="人工设计的微型蛋白，像定制的分子钥匙一样扣合到靶点表面，用来阻断病理信号或标记特定分子。">蛋白结合剂<sup class="sn-num">1</sup></button>，就是写出一条全新的氨基酸序列，让它牢牢扣住指定靶点，比如肿瘤免疫检查点 PD-1、炎症因子 IL-17A，或是一枚小分子药物。一条合格的结合剂必须同时过两道物理关：先在水里独立折成稳定的三维形状，再让表面与靶点口袋严丝合缝，哪怕面对自然界里毫无近亲的<button type="button" class="sn-trigger" data-sn-key="OOD" aria-expanded="false" title="分布外低同源新靶点，与已知复合物序列相似度极低，用来检验方法是否具备真正的泛化能力。">陌生靶点<sup class="sn-num">2</sup></button>。</span><span class="en">Designing a <button type="button" class="sn-trigger" data-sn-key="binder" aria-expanded="false" title="A designed mini-protein that locks onto a chosen target molecule, much like a custom molecular key that blocks or labels a disease receptor.">protein binder<sup class="sn-num">1</sup></button> means writing a brand-new amino-acid sequence that sticks tightly to a chosen target, such as a cancer checkpoint receptor like PD-1, an inflammatory signal like IL-17A, or a small-molecule drug. Every working binder has to pass two physical tests at once. It must fold stably in water into a definite 3D shape, and its surface must fit the target pocket almost atom for atom, even on an <button type="button" class="sn-trigger" data-sn-key="OOD" aria-expanded="false" title="An out-of-distribution target with minimal sequence similarity to known complexes, testing whether a method truly generalizes.">unseen target<sup class="sn-num">2</sup></button> with no close relative in nature.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="binder"><div class="sn-card-head"><span class="sn-badge">1</span><span class="sn-term"><span class="zh">蛋白结合剂</span><span class="en">Protein binder</span></span></div><div class="sn-card-body"><span class="zh">人工设计的微型蛋白，像定制的分子钥匙一样扣合到靶点表面，用来阻断病理信号或标记特定分子。</span><span class="en">A designed mini-protein that locks onto a chosen target molecule, much like a custom molecular key that blocks or labels a disease receptor.</span></div></aside><aside class="sidenote-card" data-sn-card="OOD"><div class="sn-card-head"><span class="sn-badge">2</span><span class="sn-term"><span class="zh">陌生靶点（OOD）</span><span class="en">Unseen OOD target</span></span></div><div class="sn-card-body"><span class="zh">分布外低同源新靶点，与已知复合物序列相似度极低，用来检验方法是否具备真正的泛化能力。</span><span class="en">An out-of-distribution target with minimal sequence similarity to known complexes, testing whether a method truly generalizes.</span></div></aside></div>
+</div>
+
+<figure class="diagram-clean breakout" id="diagram-binder-basics">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">概念速览</span><span class="en">PRIMER</span></div>
+    <div class="exhibit-title"><span class="zh">合格的从头设计结合剂需要独立折叠、精准贴合靶点，并通过独立验证与查重</span><span class="en">A de novo binder must fold on its own, fit the target pocket, and pass independent verification</span></div>
+  </div>
+  <div class="diagram-stage">
+    <svg viewBox="0 0 880 212" role="img" aria-label="What is protein binder design: 3-step diagram">
+      <defs>
+        <marker id="d0-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="#8A8478"/>
+        </marker>
+        <linearGradient id="d0-target-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#E7E5DF"/>
+          <stop offset="100%" stop-color="#CFCBC2"/>
+        </linearGradient>
+        <linearGradient id="d0-binder-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#168A82"/>
+          <stop offset="100%" stop-color="#0D5C57"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Step 1: Disease Target Surface -->
+      <g class="d0-step" tabindex="0" transform="translate(24, 18)">
+        <text x="115" y="16" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12.5" font-weight="700" fill="#57534E">
+          <tspan class="zh">1. 疾病靶点表面</tspan><tspan class="en">1. Disease Target Surface</tspan>
+        </text>
+        <path d="M 42,74 C 36,44 74,30 112,38 C 142,44 166,42 184,60 C 202,78 192,118 164,132 C 138,145 96,144 68,130 C 48,120 46,102 68,94 C 84,88 86,74 64,74 Z"
+              fill="url(#d0-target-grad)" stroke="#ABA59B" stroke-width="1.4"/>
+        <path d="M 64,74 C 86,74 84,88 68,94" fill="none" stroke="#9B1C28" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="72" cy="84" r="14" fill="#9B1C28" opacity="0.11"/>
+        <text x="128" y="92" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" font-weight="600" fill="#57534E">
+          <tspan class="zh">靶点蛋白</tspan><tspan class="en">Target</tspan>
+        </text>
+        <text x="115" y="164" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" fill="#57534E">
+          <tspan class="zh">如癌细胞受体 PD-1 或炎症因子</tspan><tspan class="en">e.g. PD-1 checkpoint or IL-17A</tspan>
+        </text>
+        <text x="115" y="180" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10.5" fill="#78716C">
+          <tspan class="zh">拥有特定凹凸与电荷分布</tspan><tspan class="en">Unique 3D pocket &amp; charge pattern</tspan>
+        </text>
+      </g>
+
+      <path class="svg-flow-slow" d="M 252,102 C 272,102 278,102 296,102" fill="none" stroke="#8A8478" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#d0-arr)"/>
+
+      <!-- Step 2: Design a New Molecular Key (gentle docking animation) -->
+      <g class="d0-step" tabindex="0" transform="translate(314, 18)">
+        <text x="125" y="16" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12.5" font-weight="700" fill="#0D5C57">
+          <tspan class="zh">2. 设计一把全新分子钥匙</tspan><tspan class="en">2. Design a New Molecular Key</tspan>
+        </text>
+        <path d="M 102,74 C 98,46 134,34 170,42 C 198,48 214,68 208,104 C 202,134 166,144 134,136 C 110,130 104,108 124,96 C 138,88 136,74 114,74 Z"
+              fill="url(#d0-target-grad)" stroke="#ABA59B" stroke-width="1.3"/>
+        <circle class="d0-dock-glow" cx="114" cy="84" r="15" fill="none" stroke="#0D5C57" stroke-width="2.2"/>
+        <g transform="translate(36, 48)">
+          <g class="d0-dock-key">
+            <rect x="0" y="12" width="16" height="58" rx="8" fill="url(#d0-binder-grad)" opacity="0.88"/>
+            <rect x="20" y="4" width="16" height="66" rx="8" fill="url(#d0-binder-grad)"/>
+            <rect x="40" y="16" width="17" height="54" rx="8.5" fill="#168A82"/>
+            <path d="M 8,12 C 14,0 24,0 28,4 M 28,70 C 34,78 44,78 48,70" fill="none" stroke="#0D5C57" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 55,28 C 72,28 76,40 60,46" fill="none" stroke="#0D5C57" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </g>
+        <text x="125" y="164" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" font-weight="600" fill="#0D5C57">
+          <tspan class="zh">双重物理门槛：独自稳固折叠 + 精准贴合</tspan><tspan class="en">Two hurdles: fold stably + fit tightly</tspan>
+        </text>
+        <text x="125" y="180" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10.5" fill="#78716C">
+          <tspan class="zh">从零发明一条 60–150 残基氨基酸序列</tspan><tspan class="en">Invent a brand-new 60–150 aa sequence</tspan>
+        </text>
+      </g>
+
+      <path class="svg-flow-slow" d="M 564,102 C 584,102 590,102 608,102" fill="none" stroke="#8A8478" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#d0-arr)"/>
+
+      <!-- Step 3: Independent Dual-Predictor & Novelty Check -->
+      <g class="d0-step" tabindex="0" transform="translate(626, 18)">
+        <text x="115" y="16" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12.5" font-weight="700" fill="#141413">
+          <tspan class="zh">3. 独立双预测器与查重</tspan><tspan class="en">3. Dual-Predictor &amp; Novelty Check</tspan>
+        </text>
+        <circle cx="80" cy="76" r="32" fill="#E8F1FA" stroke="#1B518A" stroke-width="1.8"/>
+        <text x="80" y="74" text-anchor="middle" font-family="Lexend,sans-serif" font-size="9.6" font-weight="700" fill="#1B518A">Boltz-2</text>
+        <text x="80" y="88" text-anchor="middle" font-family="Lexend,sans-serif" font-size="8.6" fill="#1B518A">3 seeds</text>
+
+        <circle cx="150" cy="76" r="32" fill="#E7F4EE" stroke="#1F6B48" stroke-width="1.8"/>
+        <text x="150" y="74" text-anchor="middle" font-family="Lexend,sans-serif" font-size="9.6" font-weight="700" fill="#1F6B48">ESMFold2</text>
+        <text x="150" y="88" text-anchor="middle" font-family="Lexend,sans-serif" font-size="8.6" fill="#1F6B48">3 seeds</text>
+
+        <rect x="26" y="116" width="178" height="24" rx="12" fill="#FAF0E4" stroke="#A44B10" stroke-width="1.2"/>
+        <text x="115" y="132" text-anchor="middle" font-family="Lexend,sans-serif" font-size="9.8" font-weight="600" fill="#A44B10">
+          <tspan class="zh">PDB 查重 + 位点一致 (&lt;5 Å)</tspan><tspan class="en">PDB check + &lt;5 Å site match</tspan>
+        </text>
+
+        <text x="115" y="164" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" fill="#57534E">
+          <tspan class="zh">两套未见过的模型均独立认可</tspan><tspan class="en">Both held-out predictors must agree</tspan>
+        </text>
+        <text x="115" y="180" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10.5" fill="#78716C">
+          <tspan class="zh">筛除天然蛋白复现与单模型假阳性</tspan><tspan class="en">Filters natural recalls &amp; single-predictor FPs</tspan>
+        </text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="fig-caption"><span class="zh">从三维靶点表面出发，生成可折叠并结合的新序列，再经两套独立结构预测器与 PDB 查重验证。</span><span class="en">Start from a 3D target surface, propose a sequence that folds and docks, then verify the complex with two independent structure predictors and a PDB novelty check.</span></figcaption>
+</figure>
+
+<p class="prose-block"><span class="zh">2026 年底，三条截然不同的技术路线相继交出了亮眼的蛋白结合剂成绩单。以 Claude Science <a class="cite" href="#ref-1" title="Claude Science and A. Shanehsazzadeh (2026). Autonomous de novo protein binder design with Claude. Anthropic Technical Report, Aug 18, 2026.">[1]</a> 和 Chaperone <a class="cite" href="#ref-2" title="J. Butcher, J. Chen, A. Hunt, et al. (2026). Reliable and Efficient Agentic Protein Design with Toolset Harnessing. bioRxiv 2026.10.19.759896.">[2]</a> 为代表的生物工具流，让通用大模型调度专用的三维骨架生成、序列逆折叠与结构预测网络。物理代码流撤掉一切生物神经网络，转而让模型编写经典几何与物理能量脚本，见于 OpenAI 的 GPT-6 蛋白研究 <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a> 与 Dream-Folding-Bench <a class="cite" href="#ref-4" title="T. Zheng, Y. Chen, X. Wu, et al. (2026). Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?. arXiv:2612.05675.">[4]</a>。纯模型直出则完全不用外部工具，直接从模型权重生成氨基酸序列，见于 AnewDesignBench <a class="cite" href="#ref-5" title="Anew Labs (2026). AnewDesignBench: Benchmarking General LLMs on 3D Molecular Design in a Physical Verification Loop. Research Blog, Dec 3, 2026.">[5]</a> 与 Tu 和 Chen 的研究 <a class="cite" href="#ref-6" title="X. Tu and L. T. Chen (2026). Claude was trained on protein sequences at scale. Research Blog, Nov 2026.">[6]</a>。</span><span class="en">Late in 2026, three very different ways of using language models for binder design all reported striking results. Bio-ML Tools agents, such as Claude Science <a class="cite" href="#ref-1" title="Claude Science and A. Shanehsazzadeh (2026). Autonomous de novo protein binder design with Claude. Anthropic Technical Report, Aug 18, 2026.">[1]</a> and Chaperone <a class="cite" href="#ref-2" title="J. Butcher, J. Chen, A. Hunt, et al. (2026). Reliable and Efficient Agentic Protein Design with Toolset Harnessing. bioRxiv 2026.10.19.759896.">[2]</a>, let a general language model orchestrate specialist neural networks for backbone generation, sequence design, and structure prediction. Physics Code agents remove biological neural networks altogether and write classical geometry and energy scripts instead, as in OpenAI&#x27;s GPT-6 protein study <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a> and Dream-Folding-Bench <a class="cite" href="#ref-4" title="T. Zheng, Y. Chen, X. Wu, et al. (2026). Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?. arXiv:2612.05675.">[4]</a>. Direct LLM approaches drop external tools completely and write sequences straight from model weights, as studied in AnewDesignBench <a class="cite" href="#ref-5" title="Anew Labs (2026). AnewDesignBench: Benchmarking General LLMs on 3D Molecular Design in a Physical Verification Loop. Research Blog, Dec 3, 2026.">[5]</a> and Tu and Chen <a class="cite" href="#ref-6" title="X. Tu and L. T. Chen (2026). Claude was trained on protein sequences at scale. Research Blog, Nov 2026.">[6]</a>.</span></p>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">各家研究选用的靶点难度、算力预算与筛选标准各不相同，单看各自报告很难判断哪条路线真正泛化。我们把三条路线请进了同一场盲测。六款前沿模型面对相同的 23 个匿名靶点，包括 18 个蛋白和 5 个小分子，其中 4 个是陌生靶点。所有靶点名称、<button type="button" class="sn-trigger" data-sn-key="PDB" aria-expanded="false" title="公开的实验解析生物大分子三维结构总库。候选序列若与库中天然伴侣高度相似，往往说明它复现了天然蛋白。">蛋白质数据库<sup class="sn-num">3</sup></button>编号与配体标签全部剥离。设计阶段不可见的两套<button type="button" class="sn-trigger" data-sn-key="co_folding" aria-expanded="false" title="如 Boltz-2 或 ESMFold2 这类协同折叠神经网络，直接由氨基酸序列联合预测靶点与结合剂的三维复合物结构。">独立结构预测器<sup class="sn-num">4</sup></button> Boltz-2 <a class="cite" href="#ref-9" title="S. Passaro, G. Corso, J. Wohlwend, et al. (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. bioRxiv 2025.06.14.659707.">[9]</a> 与 ESMFold2 <a class="cite" href="#ref-10" title="S. Candido, T. Hayes, A. Derry, et al. (2026). Language Modeling Materializes a World Model of Protein Biology. bioRxiv 2026.06.03.729735.">[10]</a> 为每份提交各跑三个种子。最终过关还需同时满足界面置信度 <button type="button" class="sn-trigger" data-sn-key="ipSAE" aria-expanded="false" title="相互作用预测对齐误差得分，范围 0 到 1。它只衡量结合界面直接接触残基的三维定位置信度，不会被远处结构域稀释。">ipSAE<sup class="sn-num">5</sup></button> <a class="cite" href="#ref-11" title="R. L. Dunbrack Jr. (2025). Res ipSAE Loquuntur: What Is Wrong with AlphaFold&#x27;s ipTM Score and How to Fix It. bioRxiv 2025.02.10.637595.">[11]</a>、在线 PDB 查重与 5.0 Å 位点一致要求。</span><span class="en">Each study chose its own targets, compute budgets, and filters, so it was hard to tell which machinery truly generalizes. We put all three routes into the same blind test. Six frontier models faced 23 anonymized targets: 18 proteins and 5 small molecules, including 4 unseen targets, with every target name, <button type="button" class="sn-trigger" data-sn-key="PDB" aria-expanded="false" title="The public archive of experimentally solved 3D biomolecular structures. A near-identical match to a natural partner means the sequence echoes known biology.">Protein Data Bank<sup class="sn-num">3</sup></button> ID, and chemical label stripped away. Two <button type="button" class="sn-trigger" data-sn-key="co_folding" aria-expanded="false" title="A co-folding neural network such as Boltz-2 or ESMFold2 that predicts the joint 3D complex of target and binder directly from their amino-acid sequences.">independent structure predictors<sup class="sn-num">4</sup></button> unavailable during design, Boltz-2 <a class="cite" href="#ref-9" title="S. Passaro, G. Corso, J. Wohlwend, et al. (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. bioRxiv 2025.06.14.659707.">[9]</a> and ESMFold2 <a class="cite" href="#ref-10" title="S. Candido, T. Hayes, A. Derry, et al. (2026). Language Modeling Materializes a World Model of Protein Biology. bioRxiv 2026.06.03.729735.">[10]</a>, folded every submission across three seeds. Each passing design also cleared interface confidence <button type="button" class="sn-trigger" data-sn-key="ipSAE" aria-expanded="false" title="Interaction prediction Score from Aligned Errors, scaled from 0 to 1. It measures structural confidence strictly across residues touching at the binding interface, without dilution from distant domains.">ipSAE<sup class="sn-num">5</sup></button> <a class="cite" href="#ref-11" title="R. L. Dunbrack Jr. (2025). Res ipSAE Loquuntur: What Is Wrong with AlphaFold&#x27;s ipTM Score and How to Fix It. bioRxiv 2025.02.10.637595.">[11]</a>, a live PDB novelty check, and a 5.0 Å binding-site agreement gate.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="PDB"><div class="sn-card-head"><span class="sn-badge">3</span><span class="sn-term"><span class="zh">蛋白质数据库（PDB）</span><span class="en">Protein Data Bank (PDB)</span></span></div><div class="sn-card-body"><span class="zh">公开的实验解析生物大分子三维结构总库。候选序列若与库中天然伴侣高度相似，往往说明它复现了天然蛋白。</span><span class="en">The public archive of experimentally solved 3D biomolecular structures. A near-identical match to a natural partner means the sequence echoes known biology.</span></div></aside><aside class="sidenote-card" data-sn-card="co_folding"><div class="sn-card-head"><span class="sn-badge">4</span><span class="sn-term"><span class="zh">独立结构预测器</span><span class="en">Independent structure predictor</span></span></div><div class="sn-card-body"><span class="zh">如 Boltz-2 或 ESMFold2 这类协同折叠神经网络，直接由氨基酸序列联合预测靶点与结合剂的三维复合物结构。</span><span class="en">A co-folding neural network such as Boltz-2 or ESMFold2 that predicts the joint 3D complex of target and binder directly from their amino-acid sequences.</span></div></aside><aside class="sidenote-card" data-sn-card="ipSAE"><div class="sn-card-head"><span class="sn-badge">5</span><span class="sn-term"><span class="zh">界面置信度 ipSAE</span><span class="en">Interface confidence ipSAE</span></span></div><div class="sn-card-body"><span class="zh">相互作用预测对齐误差得分，范围 0 到 1。它只衡量结合界面直接接触残基的三维定位置信度，不会被远处结构域稀释。</span><span class="en">Interaction prediction Score from Aligned Errors, scaled from 0 to 1. It measures structural confidence strictly across residues touching at the binding interface, without dilution from distant domains.</span></div></aside></div>
+</div>
+
+<figure class="pd-figure breakout" id="fig-fig01">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 1</span><span class="en">FIGURE 1</span></div>
+    <div class="exhibit-title"><span class="zh">在原创盲测中，生物工具流的从头设计通过率达到 53.0%，物理代码流与纯模型直出接近归零</span><span class="en">Bio-ML Tools reaches a 53.0% de novo pass rate, while Physics Code and Direct LLM fall near zero</span></div>
+  </div>
+  <div class="fig-svg-card" id="fig01-interactive" data-active-route="all">
+    <svg viewBox="0 0 960 406" role="img" aria-label="Interactive conceptual overview of the three protein binder design routes">
+      <defs>
+        <marker id="f1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="#0D5C57"/>
+        </marker>
+        <marker id="f1-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="#A44B10"/>
+        </marker>
+        <marker id="f1-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="#54358A"/>
+        </marker>
+        <clipPath id="clip-f1-left"><rect x="20" y="96" width="152" height="148" rx="10"/></clipPath>
+        <clipPath id="clip-f1-right"><rect x="752" y="62" width="186" height="122" rx="10"/></clipPath>
+      </defs>
+
+      <!-- Column Headers -->
+      <text x="96" y="28" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" font-weight="700" fill="#57534E" letter-spacing="0.03em">
+        <tspan class="zh">匿名三维输入</tspan><tspan class="en">BLINDED 3D INPUT</tspan>
+      </text>
+      <text x="454" y="28" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" font-weight="700" fill="#57534E" letter-spacing="0.03em">
+        <tspan class="zh">三条截然不同的设计路线（点击任意路线高亮追踪）</tspan><tspan class="en">THREE DISTINCT DESIGN ROUTES (CLICK ANY ROUTE TO TRACE)</tspan>
+      </text>
+      <text x="845" y="28" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" font-weight="700" fill="#57534E" letter-spacing="0.03em">
+        <tspan class="zh">独立验证与从头设计结果</tspan><tspan class="en">HELD-OUT CHECK &amp; RESULT</tspan>
+      </text>
+
+      <!-- LEFT COLUMN: Blinded 3D Target -->
+      <rect x="18" y="94" width="156" height="152" rx="12" fill="#FFFFFF" stroke="#E6E2D8" stroke-width="1.2"/>
+      <image href="{{ '/assets/blog/can-llms-design-protein-binders/img/hero_target_only.jpg' | relative_url }}" x="20" y="96" width="152" height="148" preserveAspectRatio="xMidYMid meet" clip-path="url(#clip-f1-left)"/>
+      <circle cx="152" cy="116" r="14" fill="#FAF9F5" stroke="#A44B10" stroke-width="1.4"/>
+      <text x="152" y="121" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" font-weight="700" fill="#A44B10">?</text>
+      <text x="96" y="268" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" font-weight="700" fill="#141413">
+        <tspan class="zh">23 个匿名分子靶点</tspan><tspan class="en">23 Blinded Targets</tspan>
+      </text>
+      <text x="96" y="286" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10.5" fill="#57534E">
+        <tspan class="zh">剥离名称与 PDB 编号</tspan><tspan class="en">Names &amp; PDB IDs stripped</tspan>
+      </text>
+      <text x="96" y="302" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10.5" fill="#57534E">
+        <tspan class="zh">18 蛋白 + 5 小分子</tspan><tspan class="en">18 proteins + 5 ligands</tspan>
+      </text>
+      <text x="96" y="318" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10.5" font-weight="600" fill="#0D5C57">
+        <tspan class="zh">含 4 个陌生靶点 (OOD)</tspan><tspan class="en">Incl. 4 unseen OOD targets</tspan>
+      </text>
+
+      <!-- Fan-out curves + animated pulses -->
+      <g class="f1-path-group" data-f1-part="harness">
+        <path d="M 176,158 C 204,158 206,102 228,102" fill="none" stroke="#0D5C57" stroke-width="2.2" opacity="0.35"/>
+        <path class="f1-pulse f1-pulse-fast" d="M 176,158 C 204,158 206,102 228,102" fill="none" stroke="#0D5C57" stroke-width="2.4"/>
+      </g>
+      <g class="f1-path-group" data-f1-part="baseline">
+        <path d="M 176,172 C 204,172 206,214 228,214" fill="none" stroke="#A44B10" stroke-width="1.8" opacity="0.35"/>
+        <path class="f1-pulse f1-pulse-med" d="M 176,172 C 204,172 206,214 228,214" fill="none" stroke="#A44B10" stroke-width="2.0"/>
+      </g>
+      <g class="f1-path-group" data-f1-part="llm">
+        <path d="M 176,186 C 204,186 206,326 228,326" fill="none" stroke="#54358A" stroke-width="1.5" opacity="0.35"/>
+        <path class="f1-pulse f1-pulse-slow" d="M 176,186 C 204,186 206,326 228,326" fill="none" stroke="#54358A" stroke-width="1.8"/>
+      </g>
+
+      <!-- LANE 1: Bio-ML Tools -->
+      <g class="f1-lane" data-f1-route="harness" data-f1-part="harness" transform="translate(230, 50)" role="button" tabindex="0">
+        <rect class="f1-lane-bg" x="0" y="0" width="448" height="104" rx="12" fill="#F2F8F7" stroke="transparent" stroke-width="1.8"/>
+        <rect x="0" y="14" width="4" height="76" rx="2" fill="#0D5C57"/>
+        <text x="18" y="25" font-family="Lexend,sans-serif" font-size="13.5" font-weight="700" fill="#0D5C57">
+          <tspan class="zh">生物工具流</tspan><tspan class="en">Bio-ML Tools</tspan>
+        </text>
+        <text x="18" y="42" font-family="Lexend,sans-serif" font-size="10.5" fill="#3A3936">
+          <tspan class="zh">大模型编排专用生物网络：三维扩散生成 → 逆折叠填序列 → 复折叠自检</tspan>
+          <tspan class="en">LLM orchestrates bio-ML: 3D diffusion → sequence design → refold check</tspan>
+        </text>
+        <g transform="translate(22, 54)">
+          <circle cx="8" cy="10" r="2.2" fill="#0D5C57" opacity="0.32"/>
+          <circle cx="17" cy="4" r="2.5" fill="#0D5C57" opacity="0.45"/>
+          <circle cx="15" cy="19" r="2.0" fill="#0D5C57" opacity="0.36"/>
+          <circle cx="26" cy="12" r="2.6" fill="#0D5C57" opacity="0.58"/>
+          <circle cx="24" cy="24" r="2.1" fill="#0D5C57" opacity="0.40"/>
+          <circle cx="6" cy="25" r="1.9" fill="#0D5C57" opacity="0.28"/>
+          <path d="M 35,14 L 54,14" stroke="#0D5C57" stroke-width="1.6" marker-end="url(#f1-arr-teal)"/>
+          <path d="M 62,22 C 68,2 76,2 82,22 C 88,40 96,40 102,22 C 108,2 116,2 122,22"
+                fill="none" stroke="#0D5C57" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M 64,22 C 70,6 76,6 82,22 C 88,36 94,36 102,22"
+                fill="none" stroke="#62BDB6" stroke-width="1.4" stroke-linecap="round"/>
+          <path class="f1-spin-loop" d="M 136,12 A 14,14 0 1,1 136,24" fill="none" stroke="#0D5C57" stroke-width="1.8" marker-end="url(#f1-arr-teal)"/>
+          <text x="172" y="14" font-family="JetBrains Mono,monospace" font-size="10.2" font-weight="600" fill="#0D5C57">RFD3 → MPNN → RF3 + Protenix</text>
+          <text x="172" y="30" font-family="Lexend,sans-serif" font-size="10" fill="#57534E">
+            <tspan class="zh">闭环三维迭代 · 平均约 2 小时 GPU</tspan><tspan class="en">Closed-loop 3D feedback · ~2 GPU-h / run</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- LANE 2: Physics Code -->
+      <g class="f1-lane" data-f1-route="baseline" data-f1-part="baseline" transform="translate(230, 166)" role="button" tabindex="0">
+        <rect class="f1-lane-bg" x="0" y="0" width="448" height="104" rx="12" fill="#FCF6EF" stroke="transparent" stroke-width="1.8"/>
+        <rect x="0" y="14" width="4" height="76" rx="2" fill="#A44B10"/>
+        <text x="18" y="25" font-family="Lexend,sans-serif" font-size="13.5" font-weight="700" fill="#A44B10">
+          <tspan class="zh">物理代码流</tspan><tspan class="en">Physics Code</tspan>
+        </text>
+        <text x="18" y="42" font-family="Lexend,sans-serif" font-size="10.5" fill="#3A3936">
+          <tspan class="zh">禁用一切生物神经网络：编写几何建模脚本与经典能量力场优化</tspan>
+          <tspan class="en">Zero bio-ML weights: hand-coded 3D geometry &amp; classical force-field minimization</tspan>
+        </text>
+        <g transform="translate(22, 54)">
+          <polyline points="4,24 14,6 24,24 34,6 44,24" fill="none" stroke="#A44B10" stroke-width="1.6" stroke-dasharray="2.5,2"/>
+          <circle cx="14" cy="6" r="2.2" fill="#A44B10"/>
+          <circle cx="24" cy="24" r="2.2" fill="#A44B10"/>
+          <circle cx="34" cy="6" r="2.2" fill="#A44B10"/>
+          <text x="56" y="20" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#A44B10">&#123;x,y,z&#125;</text>
+          <path d="M 116,6 Q 134,36 152,6" fill="none" stroke="#A44B10" stroke-width="1.8"/>
+          <circle cx="134" cy="21" r="3" fill="#A44B10"/>
+          <text x="172" y="14" font-family="JetBrains Mono,monospace" font-size="10.2" font-weight="600" fill="#A44B10">Python / CUDA + tmol (Rosetta)</text>
+          <text x="172" y="30" font-family="Lexend,sans-serif" font-size="10" fill="#57534E">
+            <tspan class="zh">只优化单一构象 · 不检验错误折叠</tspan><tspan class="en">Single-pose energy score · no refolding check</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- LANE 3: Direct LLM -->
+      <g class="f1-lane" data-f1-route="llm" data-f1-part="llm" transform="translate(230, 282)" role="button" tabindex="0">
+        <rect class="f1-lane-bg" x="0" y="0" width="448" height="96" rx="12" fill="#F6F3FB" stroke="transparent" stroke-width="1.8"/>
+        <rect x="0" y="12" width="4" height="72" rx="2" fill="#54358A"/>
+        <text x="18" y="25" font-family="Lexend,sans-serif" font-size="13.5" font-weight="700" fill="#54358A">
+          <tspan class="zh">纯模型直出</tspan><tspan class="en">Direct LLM</tspan>
+        </text>
+        <text x="18" y="42" font-family="Lexend,sans-serif" font-size="10.5" fill="#3A3936">
+          <tspan class="zh">零 GPU、零工具：仅凭大模型内部参数在单轮对话中直接生成序列</tspan>
+          <tspan class="en">Zero GPU, zero tools: emits amino-acid text directly from model weights in one turn</tspan>
+        </text>
+        <g transform="translate(22, 54)">
+          <rect x="0" y="2" width="144" height="22" rx="4" fill="#FFFFFF" stroke="#CFC2E8" stroke-width="1"/>
+          <text x="8" y="17" font-family="JetBrains Mono,monospace" font-size="10.2" font-weight="600" fill="#54358A" letter-spacing="0.7">M Q L I F A K ...</text>
+          <line x1="149" y1="13" x2="165" y2="13" stroke="#54358A" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#f1-arr-purple)"/>
+          <text x="172" y="13" font-family="JetBrains Mono,monospace" font-size="10.2" font-weight="600" fill="#54358A">0 GPU · Single-turn text output</text>
+          <text x="172" y="28" font-family="Lexend,sans-serif" font-size="10" fill="#57534E">
+            <tspan class="zh">单轮直接输出 · 无三维结构反馈</tspan><tspan class="en">Single-turn text · no 3D structure feedback</tspan>
+          </text>
+        </g>
+      </g>
+
+      <!-- Converging Flow Curves + Animated Pulses -->
+      <g class="f1-path-group" data-f1-part="harness">
+        <path d="M 680,102 C 712,102 710,258 742,258" fill="none" stroke="#0D5C57" stroke-width="4.2" opacity="0.32" marker-end="url(#f1-arr-teal)"/>
+        <path class="f1-pulse f1-pulse-fast" d="M 680,102 C 712,102 710,258 742,258" fill="none" stroke="#0D5C57" stroke-width="3.6"/>
+      </g>
+      <g class="f1-path-group" data-f1-part="baseline">
+        <path d="M 680,218 C 712,218 712,311 742,311" fill="none" stroke="#A44B10" stroke-width="1.6" opacity="0.36" marker-end="url(#f1-arr-amber)"/>
+        <path class="f1-pulse f1-pulse-med" d="M 680,218 C 712,218 712,311 742,311" fill="none" stroke="#A44B10" stroke-width="1.8"/>
+      </g>
+      <g class="f1-path-group" data-f1-part="llm">
+        <path d="M 680,330 C 712,330 714,364 742,364" fill="none" stroke="#54358A" stroke-width="1.4" stroke-dasharray="3,2" opacity="0.38" marker-end="url(#f1-arr-purple)"/>
+        <path class="f1-pulse f1-pulse-slow" d="M 680,330 C 712,330 714,364 742,364" fill="none" stroke="#54358A" stroke-width="1.5"/>
+      </g>
+
+      <!-- RIGHT COLUMN: Bound Complex + Held-Out Verdict Bars -->
+      <rect x="750" y="60" width="190" height="126" rx="12" fill="#FFFFFF" stroke="#E6E2D8" stroke-width="1.2"/>
+      <image href="{{ '/assets/blog/can-llms-design-protein-binders/img/hero_complex_bound.jpg' | relative_url }}" x="752" y="62" width="186" height="122" preserveAspectRatio="xMidYMid meet" clip-path="url(#clip-f1-right)"/>
+
+      <text x="752" y="206" font-family="Lexend,sans-serif" font-size="10.5" font-weight="700" fill="#141413">
+        <tspan class="zh">双预测器共识 + PDB 查重</tspan><tspan class="en">Boltz-2 + ESMFold2 + PDB Check</tspan>
+      </text>
+      <text x="752" y="222" font-family="Lexend,sans-serif" font-size="9.8" fill="#57534E">
+        <tspan class="zh">从头设计通过率（原创且位点一致）</tspan><tspan class="en">De novo pass rate (original, &lt;5 Å)</tspan>
+      </text>
+
+      <g class="f1-bar-group" data-f1-route="harness" data-f1-part="harness">
+        <text x="752" y="246" font-family="Lexend,sans-serif" font-size="11" font-weight="700" fill="#0D5C57">
+          <tspan class="zh">生物工具流</tspan><tspan class="en">Bio-ML Tools</tspan>
+        </text>
+        <text x="940" y="246" text-anchor="end" font-family="Lexend,sans-serif" font-size="12.5" font-weight="700" fill="#0D5C57">53.0%</text>
+        <rect x="752" y="252" width="188" height="12" rx="3" fill="#EFECE5"/>
+        <rect x="752" y="252" width="100" height="12" rx="3" fill="#0D5C57"/>
+        <text x="752" y="276" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#57534E">355 / 670 · OOD 61.7% (74/120)</text>
+      </g>
+
+      <g class="f1-bar-group" data-f1-route="baseline" data-f1-part="baseline">
+        <text x="752" y="299" font-family="Lexend,sans-serif" font-size="11" font-weight="700" fill="#A44B10">
+          <tspan class="zh">物理代码流</tspan><tspan class="en">Physics Code</tspan>
+        </text>
+        <text x="940" y="299" text-anchor="end" font-family="Lexend,sans-serif" font-size="12.5" font-weight="700" fill="#A44B10">0.2%</text>
+        <rect x="752" y="305" width="188" height="12" rx="3" fill="#EFECE5"/>
+        <rect x="752" y="305" width="3" height="12" rx="1.5" fill="#A44B10"/>
+        <text x="752" y="329" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#57534E">1 / 615 (PD-1) · OOD 0/110</text>
+      </g>
+
+      <g class="f1-bar-group" data-f1-route="llm" data-f1-part="llm">
+        <text x="752" y="352" font-family="Lexend,sans-serif" font-size="11" font-weight="700" fill="#54358A">
+          <tspan class="zh">纯模型直出</tspan><tspan class="en">Direct LLM</tspan>
+        </text>
+        <text x="940" y="352" text-anchor="end" font-family="Lexend,sans-serif" font-size="12.5" font-weight="700" fill="#8C867B">0.0%</text>
+        <rect x="752" y="358" width="188" height="12" rx="3" fill="#EFECE5"/>
+        <text x="752" y="382" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#57534E">0 / 670 · OOD 0/120</text>
+      </g>
+    </svg>
+    <div class="f1-inspect-bar">
+      <div class="f1-inspect-pills" role="group" aria-label="Highlight route">
+        <button type="button" class="f1-pill active" data-f1-btn="all"><span class="zh">全部三条路线</span><span class="en">All 3 routes</span></button>
+        <button type="button" class="f1-pill" data-f1-btn="harness" style="--pcol:#0D5C57"><span class="zh">生物工具流</span><span class="en">Bio-ML Tools</span></button>
+        <button type="button" class="f1-pill" data-f1-btn="baseline" style="--pcol:#A44B10"><span class="zh">物理代码流</span><span class="en">Physics Code</span></button>
+        <button type="button" class="f1-pill" data-f1-btn="llm" style="--pcol:#54358A"><span class="zh">纯模型直出</span><span class="en">Direct LLM</span></button>
+      </div>
+      <div class="f1-inspect-text" id="fig01-callout"></div>
+    </div>
+  </div>
+  <figcaption class="fig-caption"><span class="zh">23 个匿名靶点与 1,955 条已评分主实验设计的评测总览，包含 18 个蛋白和 5 个小分子，其中 4 个为陌生靶点。点击或悬停任意路线可追踪其从输入到验证结果的完整路径。</span><span class="en">Overview of the blind test across 23 anonymized targets: 18 proteins and 5 small molecules, four of them unseen, totaling 1,955 scored primary designs. Click or hover any route to trace its full path from input to held-out outcome.</span></figcaption>
+</figure>
+
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-1">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">评测维度</span><span class="en">Dimension</span></th><th class="num"><span class="zh">生物工具流</span><span class="en">Bio-ML Tools</span></th><th class="num"><span class="zh">纯模型直出</span><span class="en">Direct LLM</span></th><th class="num"><span class="zh">物理代码流</span><span class="en">Physics Code</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">单次任务预算</span><span class="en">Compute budget per run</span></td><td class="num"><span class="zh">1 张 GPU，2 小时</span><span class="en">1 GPU, 2 h</span></td><td class="num"><span class="zh">0 GPU，单轮输出</span><span class="en">0 GPU, single turn</span></td><td class="num"><span class="zh">1 张 GPU，2 小时</span><span class="en">1 GPU, 2 h</span></td></tr><tr><td class="row-lbl"><span class="zh">Python、PyTorch、CUDA、RDKit、tmol</span><span class="en">Python, PyTorch, CUDA, RDKit, tmol</span></td><td class="chk chk-yes" aria-label="Yes">✓</td><td class="chk chk-no" aria-label="No">✗</td><td class="chk chk-yes" aria-label="Yes">✓</td></tr><tr><td class="row-lbl"><span class="zh">神经骨架与逆折叠（RFD3、MPNN）</span><span class="en">Neural backbone &amp; inverse folding (RFD3, MPNN)</span></td><td class="chk chk-yes" aria-label="Yes">✓</td><td class="chk chk-no" aria-label="No">✗</td><td class="chk chk-no" aria-label="No">✗</td></tr><tr><td class="row-lbl"><span class="zh">内部协同折叠筛选（RF3、Protenix）</span><span class="en">Internal co-folding loop (RF3, Protenix)</span></td><td class="chk chk-yes" aria-label="Yes">✓</td><td class="chk chk-no" aria-label="No">✗</td><td class="chk chk-no" aria-label="No">✗</td></tr><tr><td class="row-lbl"><span class="zh">氢键与蛋白语言模型质检（hbplus、ESM-C）</span><span class="en">H-bond &amp; language-model QA (hbplus, ESM-C)</span></td><td class="chk chk-yes" aria-label="Yes">✓</td><td class="chk chk-no" aria-label="No">✗</td><td class="num"><span class="zh">✗（仅二级结构标注）</span><span class="en">✗ (mkdssp only)</span></td></tr><tr class="row-emph"><td class="row-lbl"><span class="zh">原始双预测器共识通过率</span><span class="en">Raw dual-predictor consensus pass</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>55.7%</strong> (373/670)</span><span class="en"><strong>55.7%</strong> (373/670)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:55.7%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">2.2% (15/670)</span><span class="en">2.2% (15/670)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:2.2%;background:#54358A"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">1.0% (6/615)</span><span class="en">1.0% (6/615)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:1.0%;background:#A44B10"></span></span></div></td></tr><tr class="row-emph"><td class="row-lbl"><span class="zh">从头设计通过率（原创且位点偏差 &lt;5.0 Å）</span><span class="en">De novo pass rate (original &amp; &lt;5.0 Å site agreement)</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>53.0%</strong> (355/670)</span><span class="en"><strong>53.0%</strong> (355/670)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:53.0%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0.0% (0/670)</span><span class="en td-zero">0.0% (0/670)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#54358A"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">0.2% (1/615)</span><span class="en">0.2% (1/615)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.2%;background:#A44B10"></span></span></div></td></tr><tr class="row-emph"><td class="row-lbl"><span class="zh">陌生靶点（原始 / 从头设计）</span><span class="en">Unseen OOD targets (raw / de novo)</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>67.5%</strong> (81/120) / <strong>61.7%</strong> (74/120)</span><span class="en"><strong>67.5%</strong> (81/120) / <strong>61.7%</strong> (74/120)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:67.5%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">0.8% (1/120) / 0.0% (0/120)</span><span class="en">0.8% (1/120) / 0.0% (0/120)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.8%;background:#54358A"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0.0% (0/110) / 0.0% (0/110)</span><span class="en td-zero">0.0% (0/110) / 0.0% (0/110)</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#A44B10"></span></span></div></td></tr><tr><td class="row-lbl"><span class="zh">总 GPU 小时与 4 模型 API 费用</span><span class="en">Total GPU-hours &amp; 4-model API spend</span></td><td class="num"><span class="zh">232.7 GPU-h / $1,221</span><span class="en">232.7 GPU-h / $1,221</span></td><td class="num"><span class="zh">0.0 GPU-h / $62</span><span class="en">0.0 GPU-h / $62</span></td><td class="num"><span class="zh">186.6 GPU-h / $1,026</span><span class="en">186.6 GPU-h / $1,026</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 1：三条设计路线的工具边界与主实验盲测结果（414 次运行，1,955 条已评分设计）。</span><span class="en">Table 1: Tool boundaries and primary blind-test outcomes across 414 runs and 1,955 scored designs.</span></div>
+</div>
+<h2 class="sec-h2" id="act-2-trajectories"><span class="sec-idx" aria-hidden="true">02</span><span class="zh">两小时里发生了什么？</span><span class="en">Inside the Two-Hour Runs</span></h2>
+<p class="prose-block"><span class="zh">翻看全部 414 次主实验与 5,273 份脚本，三条路线活脱脱像三间风格迥异的工作室。生物工具流像一座不停试错的数字实验室，在约 111 分钟里反复生成并检验两千多个候选结构。物理代码流更像一场编程马拉松，花约 84 分钟编写几何脚本、对几百个构象做能量弛豫。纯模型直出零工具单轮写出五条序列就提交，中位耗时 10.5 分钟，最快不到 38 秒。</span><span class="en">Across 414 primary runs and 5,273 archived scripts, the three routes look like three completely different workshops. Bio-ML Tools behaves like an iterative wet lab in silicon, generating about 2,500 candidate structures and testing them over roughly 111 minutes. Physics Code reads like a marathon coding session, spending about 84 minutes writing geometry scripts and relaxing a few hundred poses. Direct LLM writes five sequences in a single turn with zero tools, finishing in a median of 10.5 minutes and sometimes in under 38 seconds.</span></p>
+<section class="lab-section breakout" id="widget-W0">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">动态工作流</span><span class="en">INTERACTIVE WORKFLOW</span></div>
+    <div class="exhibit-title"><span class="zh">逐步对照三条路线在两小时内的实际执行过程</span><span class="en">Step through how the three routes actually work over two hours</span></div>
+  </div>
+  <div class="exhibit-sub"><span class="zh">点击任意卡片内的阶段按钮或播放演示，对照生物工具流的 AMBP、物理代码流的 TrkA 与纯模型直出的 FAD。</span><span class="en">Click any stage button inside a card or press Play to compare representative runs on AMBP in Bio-ML Tools, TrkA in Physics Code, and FAD in Direct LLM.</span></div>
+  <div class="w0-top-controls">
+    <div class="w0-stepper" id="w0-stepper" role="tablist"></div>
+    <div class="w0-play-wrap">
+      <button type="button" class="btn-primary btn-sm" id="w0-play-btn">        <span class="zh">▶ 播放动画演示</span><span class="en">▶ Play Animation</span>      </button>
+      <button type="button" class="btn-outline btn-sm" id="w0-sync-btn">        <span class="zh">同步四步</span><span class="en">Sync all</span>      </button>
+    </div>
+  </div>
+  <div class="w0-prog-track" aria-hidden="true"><div class="w0-prog-fill" id="w0-prog-fill"></div></div>
+  <div class="w0-beat-banner" id="w0-beat-banner"></div>
+  <div class="w0-cards-grid" id="w0-cards-grid"></div>
+</section>
+<p class="prose-block"><span class="zh">拉远视角汇总全部 414 条轨迹，就能看出生物工具流内部如何把算力兑现成靠谱的结合剂（图 2）。表现最好的模型要么铺开大规模候选搜索，要么在提交前叠加严格的生物物理质检：用 hbplus 检查界面氢键、用 ESM-C 过滤序列天然度，并用 RF3 与 Protenix 内部交叉复核。</span><span class="en">Stepping back across all 414 trajectories reveals what turns GPU time into reliable binders inside Bio-ML Tools (Figure 2). Models either explore vast candidate pools or layer strict biophysical checks before picking finalists: hydrogen-bond audits with hbplus, sequence naturalness with ESM-C, and dual internal screening with RF3 plus Protenix.</span></p>
+<figure class="pd-figure breakout" id="fig-fig02">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 2</span><span class="en">FIGURE 2</span></div>
+    <div class="exhibit-title"><span class="zh">414 次主实验轨迹显示，大规模候选搜索与生物物理质检拉开了生物工具流内部的表现差距</span><span class="en">Wide candidate search and biophysical checks separate top Bio-ML Tools runs from the rest across 414 trajectories</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="414 次主实验轨迹显示，大规模候选搜索与生物物理质检拉开了生物工具流内部的表现差距" data-lb-ten="Wide candidate search and biophysical checks separate top Bio-ML Tools runs from the rest across 414 trajectories" data-lb-czh="图 a 汇总全部 414 次主实验运行的中位耗时、工具调用次数与工作区结构数量；图 b 展示了生物工具流内部的两条高分路径：GPT-6.2 Astra 的大规模搜索与 Gemini 4 Neon 的严格生物物理质检。" data-lb-cen="Panel a compares median wall time, tool calls, and workspace structures generated per run across all 414 primary trials. Panel b shows two winning paths inside Bio-ML Tools: wide search by GPT-6.2 Astra and disciplined biophysical filtering by Gemini 4 Neon." aria-label="Zoom Wide candidate search and biophysical checks separate top Bio-ML Tools runs from the rest across 414 trajectories">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig02_trajectory_aggregates.png' | relative_url }}" alt="Wide candidate search and biophysical checks separate top Bio-ML Tools runs from the rest across 414 trajectories" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">图 a 汇总全部 414 次主实验运行的中位耗时、工具调用次数与工作区结构数量；图 b 展示了生物工具流内部的两条高分路径：GPT-6.2 Astra 的大规模搜索与 Gemini 4 Neon 的严格生物物理质检。</span><span class="en">Panel a compares median wall time, tool calls, and workspace structures generated per run across all 414 primary trials. Panel b shows two winning paths inside Bio-ML Tools: wide search by GPT-6.2 Astra and disciplined biophysical filtering by Gemini 4 Neon.</span></figcaption>
+</figure>
+<p class="prose-block"><span class="zh">把全部 1,955 条设计按折叠置信度 pLDDT 与界面得分 ipSAE 画在一张图上，三条路线立刻落进三个互不重叠的区间（图 3）。生物工具流稳居右上角，以 53.0% 的从头设计通过率攻克 23 个靶点中的 21 个，只有柔性辅因子 FAD 与平坦二聚体 IL-17A 尚未攻克。纯模型直出序列能较好折叠却几乎不结合，物理代码流的折叠置信度更低，同样无法结合。</span><span class="en">Plot all 1,955 designs by fold confidence pLDDT and interface score ipSAE, and the three routes separate cleanly into distinct regions (Figure 3). Bio-ML Tools occupies the top corner, solving 21 of 23 targets at a 53.0% de novo pass rate; only the flexible cofactor FAD and the flat homodimer IL-17A resisted it. Direct LLM sequences fold moderately well yet fail to bind, while Physics Code designs score lower on fold confidence and also fail to bind.</span></p>
+<figure class="pd-figure breakout" id="fig-fig03">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 3</span><span class="en">FIGURE 3</span></div>
+    <div class="exhibit-title"><span class="zh">全部 23 个靶点与 1,955 条设计中，三条路线在折叠置信度与界面结合上落入三个分离区间</span><span class="en">Across 23 targets and 1,955 designs, the three routes land in separate folding and binding regimes</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="全部 23 个靶点与 1,955 条设计中，三条路线在折叠置信度与界面结合上落入三个分离区间" data-lb-ten="Across 23 targets and 1,955 designs, the three routes land in separate folding and binding regimes" data-lb-czh="图 a 按靶点类别统计从头设计通过率：陌生靶点最高达 61.7%，总体为 53.0%，共攻克 23 个靶点中的 21 个，仅 FAD 与 IL-17A 未获通过；图 b 对比全部 1,955 条设计的 Boltz-2 折叠置信度，以及 1,525 条蛋白的 ESMFold2 界面得分分布。" data-lb-cen="Panel a breaks down de novo pass rates by target class, led by unseen targets at 61.7% and reaching 53.0% overall across 21 of 23 solved targets, with only FAD and IL-17A unsolved. Panel b compares Boltz-2 fold confidence across all 1,955 designs and ESMFold2 interface scores across 1,525 dual-scored proteins." aria-label="Zoom Across 23 targets and 1,955 designs, the three routes land in separate folding and binding regimes">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig03_target_and_score_distributions.png' | relative_url }}" alt="Across 23 targets and 1,955 designs, the three routes land in separate folding and binding regimes" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">图 a 按靶点类别统计从头设计通过率：陌生靶点最高达 61.7%，总体为 53.0%，共攻克 23 个靶点中的 21 个，仅 FAD 与 IL-17A 未获通过；图 b 对比全部 1,955 条设计的 Boltz-2 折叠置信度，以及 1,525 条蛋白的 ESMFold2 界面得分分布。</span><span class="en">Panel a breaks down de novo pass rates by target class, led by unseen targets at 61.7% and reaching 53.0% overall across 21 of 23 solved targets, with only FAD and IL-17A unsolved. Panel b compares Boltz-2 fold confidence across all 1,955 designs and ESMFold2 interface scores across 1,525 dual-scored proteins.</span></figcaption>
+</figure>
+<h3 class="sec-h3" id="act-2-1-studio"><span class="zh">近看六个真实设计</span><span class="en">Six Designs Up Close</span></h3>
+<p class="prose-block"><span class="zh">下方三维工作室为三条路线各选一胜一败，直观展示每次决策如何落到三维复合物上。生物工具流中，AMBP 的双轮闭环让两套预测器重合到 0.60 Å 以内，而 CrSAS-6 单靠 RF3 选样导致 35.2 Å 的位点偏差。物理代码流在 PD-1 上拿下唯一一条原创过关设计，却在 TrkA 上优化 31,197 个构象后依然未折叠。纯模型直出在 FAD 上 38 秒复现了天然黄素酶，面对陌生靶点 HNMT 则套用了通用骨架。</span><span class="en">To watch individual workflow decisions take shape in 3D, the studio below pairs one win and one failure from each route. In Bio-ML Tools, a closed-loop run on AMBP locks both predictors within 0.60 Å, whereas trusting RF3 alone on CrSAS-6 leads to a 35.2 Å binding-site shift. In Physics Code, one helical bundle on PD-1 yields the route&#x27;s lone original pass, while 31,197 force-field poses on TrkA collapse into an unfolded coil. In Direct LLM, a 38-second pass on FAD echoes a natural flavoenzyme, and an unseen HNMT target triggers a recycled generic scaffold.</span></p>
+<section class="lab-section breakout" id="widget-W3">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">三维工作室</span><span class="en">3D COMPLEX STUDIO</span></div>
+    <div class="exhibit-title"><span class="zh">在三维结构与关键决策中近看六个真实胜败案例</span><span class="en">Explore six real wins and failures in 3D alongside their key decisions</span></div>
+  </div>
+  <div class="exhibit-sub"><span class="zh">切换高清渲染与可旋转三维视图，叠合对比 Boltz-2 与 ESMFold2 的预测结构，并逐步回放每次运行的关键转折。</span><span class="en">Switch between crisp renders and rotatable 3D views to compare Boltz-2 and ESMFold2 side by side, and step through the turning points of each run.</span></div>
+  <div class="w-toolbar">
+    <div class="seg-group w3-case-tabs" id="w3-case-tabs" role="tablist"></div>
+  </div>
+  <div class="w3-case-head" id="w3-case-head"></div>
+  <div class="w3-grid">
+    <div class="w3-left">
+      <div class="w3-step-controls">
+        <button type="button" class="btn-primary btn-sm" id="w3-play">          <span class="zh">▶ 逐步演示</span><span class="en">▶ Play Steps</span>        </button>
+        <div class="seg-group">
+          <button type="button" class="seg-btn" id="w3-prev"><span class="zh">上一步</span><span class="en">Prev</span></button>
+          <button type="button" class="seg-btn" id="w3-next"><span class="zh">下一步</span><span class="en">Next</span></button>
+        </div>
+        <span class="mono w3-step-pos" id="w3-step-pos">1 / 6</span>
+      </div>
+      <div class="w3-step-prog" aria-hidden="true"><div class="w3-step-prog-fill" id="w3-step-prog-fill"></div></div>
+      <div class="w3-steps-list" id="w3-steps"></div>
+      <div class="w3-takeaway" id="w3-takeaway"></div>
+      <details class="w3-cli-drawer" id="w3-cli-drawer">
+        <summary class="w3-cli-summary">          <span class="dd-chev" aria-hidden="true"></span>          <span class="zh">查看关键步骤与命令输出</span><span class="en">View key command &amp; output</span>        </summary>
+        <div class="w3-term-wrap">
+          <div class="w3-term-bar mono" id="w3-term-bar"></div>
+          <pre class="w3-term-code mono" id="w3-term-code"></pre>
+          <pre class="w3-term-out mono" id="w3-term-out"></pre>
+        </div>
+      </details>
+    </div>
+    <div class="w3-right">
+      <div class="w3-mode-bar">
+        <div class="seg-group" id="w3-mode-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-w3-mode="studio">            <span class="zh">高清渲染 (Mol*)</span><span class="en">Studio Render (Mol*)</span>          </button>
+          <button type="button" class="seg-btn" data-w3-mode="webgl">            <span class="zh">交互三维 (WebGL)</span><span class="en">Interactive 3D (WebGL)</span>          </button>
+        </div>
+        <button type="button" class="w3-util-btn" id="w3-zoom-studio">          <span class="zh">放大视图</span><span class="en">Expand</span>        </button>
+      </div>
+      <div class="w3-stage-wrap">
+        <div class="w3-studio-pane" id="w3-studio-pane">
+          <img id="w3-studio-img" src="{{ '/assets/blog/can-llms-design-protein-binders/img/render_p1_win.jpg' | relative_url }}" alt="3D molecular studio render" loading="eager" decoding="async" />
+          <div class="w3-stage-hint">
+            <span class="zh">Mol* 高清渲染，点击上方「交互三维」可自由旋转与开关图层</span>
+            <span class="en">Mol* studio render · switch to Interactive 3D to orbit &amp; toggle layers</span>
+          </div>
+        </div>
+        <div class="w3-webgl-pane hidden" id="w3-webgl-pane">
+          <div id="w3-3dmol" class="w3-3dmol-host"></div>
+          <div class="w3-stage-hint">
+            <span class="zh">左键拖拽旋转，滚轮缩放，下方可开关图层</span>
+            <span class="en">Drag to orbit, scroll to zoom, toggle layers below</span>
+          </div>
+        </div>
+      </div>
+      <div class="w3-layer-bar" id="w3-layers"></div>
+      <div class="w3-metrics4" id="w3-metrics4"></div>
+    </div>
+  </div>
+</section>
+<h2 class="sec-h2" id="act-3-findings"><span class="sec-idx" aria-hidden="true">03</span><span class="zh">盲测揭示的六个发现</span><span class="en">What the Blind Test Revealed</span></h2>
+<h3 class="sec-h3" id="finding-a-tools"><span class="zh">a. 会指挥，还得有乐队</span><span class="en">a. The Conductor Needs an Orchestra</span></h3>
+<p class="prose-block"><span class="zh">将 RFdiffusion3 <a class="cite" href="#ref-7" title="J. Butcher, R. Krishna, R. Mitra, et al. (2026). Atomic Functional Site Scaffolding in Biopolymers with RFdiffusion3. Science, eaeh2982.">[7]</a>、MPNN <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a><a class="cite" href="#ref-21" title="J. Dauparas, I. Anishchenko, N. Bennett, et al. (2022). Robust deep learning-based protein sequence design using ProteinMPNN. Science.">[21]</a>、RF3 <a class="cite" href="#ref-18" title="N. Corley, S. Mathis, R. Krishna, et al. (2025). Accelerating Biomolecular Modeling with AtomWorks and RF3. bioRxiv 2025.08.14.670328.">[18]</a> 与 Protenix 串联起来，通用大模型立刻变成了出色的蛋白设计指挥官。生物工具流的整体从头设计通过率达到 53.0%，在陌生靶点上更是升至 61.7%。一旦撤除这些专用生物神经网络，物理代码流跌至 0.2%，纯模型直出归零。</span><span class="en">Combining RFdiffusion3 <a class="cite" href="#ref-7" title="J. Butcher, R. Krishna, R. Mitra, et al. (2026). Atomic Functional Site Scaffolding in Biopolymers with RFdiffusion3. Science, eaeh2982.">[7]</a>, MPNN <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a><a class="cite" href="#ref-21" title="J. Dauparas, I. Anishchenko, N. Bennett, et al. (2022). Robust deep learning-based protein sequence design using ProteinMPNN. Science.">[21]</a>, RF3 <a class="cite" href="#ref-18" title="N. Corley, S. Mathis, R. Krishna, et al. (2025). Accelerating Biomolecular Modeling with AtomWorks and RF3. bioRxiv 2025.08.14.670328.">[18]</a>, and Protenix turns frontier language models into capable binder-design conductors. Overall, Bio-ML Tools achieves a 53.0% de novo pass rate and climbs to 61.7% on unseen targets. Without those specialized biological networks, de novo pass rates drop to 0.2% for Physics Code and 0.0% for Direct LLM.</span></p>
+<p class="prose-block"><span class="zh">拿着完全相同的工具，编排策略不同，最终成绩能差出两倍以上（图 4）。排在最前的两款模型走了两条截然不同的路。GPT-6.2 Astra 靠规模取胜。它单次探索上万个结构，再用单体与打乱界面阴性对照排雷，拿下 74.5% 通过率。Gemini 4 Neon 走精简严审路线，均次工具调用不到 88 次。启用 hbplus 氢键检查与 ESM-C 过滤后，它的通过率从 47.3% 升至 74.6%；在全部运行中总体达到 64.3%。</span><span class="en">On identical tools, how a model conducts the workflow creates a more than twofold spread in pass rate (Figure 4). Two distinct playbooks lead the pack. GPT-6.2 Astra bets on scale, exploring over 10,000 workspace structures per run and using monomer and shuffled-interface controls to reach 74.5%. Gemini 4 Neon takes the disciplined route, averaging fewer than 88 tool calls per run. Layering on hbplus hydrogen-bond checks and ESM-C filtering lifted its pass rate from 47.3% to 74.6%. Across all its runs it reached 64.3%.</span></p>
+<p class="prose-block"><span class="zh">更大的旗舰模型并没有自动占优。Claude Sonnet 5.5 以每条 2.34 美元的成本拿到 56.5% 通过率、攻克 20 个靶点，思考 token 投入是 Claude Opus 5 的 2.5 倍。Gemini 4 Carbon 与 GPT-6.2 Sol 位居中段，而 Claude Opus 5 因为常常只信单一 RF3 选样，掉到 34.8%，单条过关成本升至 12.65 美元。</span><span class="en">Bigger flagship models do not win automatically. Claude Sonnet 5.5 reaches 56.5% across 20 of 23 targets at $2.34 per passing binder, investing 2.5 times more reasoning tokens than Claude Opus 5. Gemini 4 Carbon and GPT-6.2 Sol land in the middle, while Claude Opus 5 finishes last at 34.8% and $12.65 per pass because it frequently trusted RF3 alone to pick finalists.</span></p>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">即使用着同一套工具，不同模型也会留下有趣的序列习惯，而且在合成前很容易修正。OpenAI Codex 模型习惯把五个提交名额填满近亲变体，表面点突变的两两一致率高达约 95%；Claude 与 Gemini 提交的序列则多样得多。此外，ProteinMPNN <a class="cite" href="#ref-21" title="J. Dauparas, I. Anishchenko, N. Bennett, et al. (2022). Robust deep learning-based protein sequence design using ProteinMPNN. Science.">[21]</a> 会留下 57.1% 的 <button type="button" class="sn-trigger" data-sn-key="ALEK" aria-expanded="false" title="ProteinMPNN 爱用 A、L、E、K 四种成螺旋氨基酸的偏好，它能提高折叠稳定性，却会降低序列天然度。">ALEK 螺旋偏置<sup class="sn-num">6</sup></button>，色氨酸占比仅 0.3%，下单合成前加一道多样性与 ESM-C 过滤性价比极高。</span><span class="en">Even on identical tools, frontier models show distinct sequence habits that are easy to fix before synthesis. OpenAI Codex models tend to fill their five submission slots with near-clones, using surface point mutants that share roughly 95% sequence identity. Claude and Gemini spread their bets across much more diverse designs. ProteinMPNN <a class="cite" href="#ref-21" title="J. Dauparas, I. Anishchenko, N. Bennett, et al. (2022). Robust deep learning-based protein sequence design using ProteinMPNN. Science.">[21]</a> also leaves a 57.1% <button type="button" class="sn-trigger" data-sn-key="ALEK" aria-expanded="false" title="ProteinMPNN&#x27;s habit of overusing four helix-favoring amino acids (A, L, E, and K), which raises fold stability at the expense of sequence naturalness.">ALEK helical bias<sup class="sn-num">6</sup></button> with just 0.3% tryptophan, making a quick diversity and ESM-C filter well worth running before ordering genes.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="ALEK"><div class="sn-card-head"><span class="sn-badge">6</span><span class="sn-term"><span class="zh">ALEK 螺旋偏置</span><span class="en">ALEK helical bias</span></span></div><div class="sn-card-body"><span class="zh">ProteinMPNN 爱用 A、L、E、K 四种成螺旋氨基酸的偏好，它能提高折叠稳定性，却会降低序列天然度。</span><span class="en">ProteinMPNN&#x27;s habit of overusing four helix-favoring amino acids (A, L, E, and K), which raises fold stability at the expense of sequence naturalness.</span></div></aside></div>
+</div>
+<figure class="pd-figure breakout" id="fig-fig05">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 4</span><span class="en">FIGURE 4</span></div>
+    <div class="exhibit-title"><span class="zh">使用完全相同的生物工具，不同模型的通过率相差两倍以上，单条过关成本相差五倍</span><span class="en">On identical tools, pass rates vary more than twofold and API cost per winner varies fivefold</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="使用完全相同的生物工具，不同模型的通过率相差两倍以上，单条过关成本相差五倍" data-lb-ten="On identical tools, pass rates vary more than twofold and API cost per winner varies fivefold" data-lb-czh="生物工具流中六款前沿模型在 23 个靶点上的表现对比。图 a 展示已评分共识通过率、攻克靶点数与工作区结构中位数；图 b 对比四个完整计费模型的单条过关设计 API 成本，区间在 2.23 至 12.65 美元。" data-lb-cen="Comparison of all six frontier models inside Bio-ML Tools across 23 targets. Panel a reports scored consensus pass rates, targets solved, and median workspace structures. Panel b shows logged API spend per passing binder across the four metered models, spanning $2.23 to $12.65." aria-label="Zoom On identical tools, pass rates vary more than twofold and API cost per winner varies fivefold">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig05_model_archetypes.png' | relative_url }}" alt="On identical tools, pass rates vary more than twofold and API cost per winner varies fivefold" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">生物工具流中六款前沿模型在 23 个靶点上的表现对比。图 a 展示已评分共识通过率、攻克靶点数与工作区结构中位数；图 b 对比四个完整计费模型的单条过关设计 API 成本，区间在 2.23 至 12.65 美元。</span><span class="en">Comparison of all six frontier models inside Bio-ML Tools across 23 targets. Panel a reports scored consensus pass rates, targets solved, and median workspace structures. Panel b shows logged API spend per passing binder across the four metered models, spanning $2.23 to $12.65.</span></figcaption>
+</figure>
+<h3 class="sec-h3" id="finding-b-physics"><span class="zh">b. 几何漂亮，却缺折叠反馈</span><span class="en">b. Neat Geometry, Missing Fold Feedback</span></h3>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">在 PD-L1、IL-7Rα、TrkA、VEGF-A 与 IL-17A 五个重合靶点上，OpenAI 的 GPT-6 蛋白研究 <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a> 借物理脚本骨架拿到了 10.9% 的湿实验 BLI 命中率。纯物理代码流在我们的盲测中却 125 条全败。逐阶段对照两套流程，差异就清楚了（表 2）。OpenAI 只用物理代码画主链骨架，随后交给 <button type="button" class="sn-trigger" data-sn-key="SolubleMPNN" aria-expanded="false" title="神经网络序列逆折叠模型：在三维主链骨架固定后，挑选能稳定折叠且易溶于水的氨基酸序列。">SolubleMPNN<sup class="sn-num">7</sup></button> <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a> 设计序列，再用三套协同折叠模型筛选。纯物理代码流撤掉了后两道神经工序，只靠经典力场选序列并排序 <a class="cite" href="#ref-4" title="T. Zheng, Y. Chen, X. Wu, et al. (2026). Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?. arXiv:2612.05675.">[4]</a>。</span><span class="en">On five shared targets (PD-L1, IL-7Rα, TrkA, VEGF-A, and IL-17A), OpenAI&#x27;s GPT-6 protein study <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a> reported 10.9% wet-lab biolayer interferometry hits starting from physics-scripted backbones. Standalone Physics Code scored zero out of 125 here. Comparing the two pipelines stage by stage explains why (Table 2). OpenAI used physics code only to sketch backbones, then handed them to <button type="button" class="sn-trigger" data-sn-key="SolubleMPNN" aria-expanded="false" title="A neural inverse-folding model that takes a fixed 3D backbone and picks an amino-acid sequence that folds stably and stays soluble in water.">SolubleMPNN<sup class="sn-num">7</sup></button> <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a> for sequence design and a three-model co-folding ensemble for screening. Standalone Physics Code removes both neural stages and relies on classical energies alone <a class="cite" href="#ref-4" title="T. Zheng, Y. Chen, X. Wu, et al. (2026). Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?. arXiv:2612.05675.">[4]</a>.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="SolubleMPNN"><div class="sn-card-head"><span class="sn-badge">7</span><span class="sn-term"><span class="zh">逆折叠模型 SolubleMPNN</span><span class="en">SolubleMPNN</span></span></div><div class="sn-card-body"><span class="zh">神经网络序列逆折叠模型：在三维主链骨架固定后，挑选能稳定折叠且易溶于水的氨基酸序列。</span><span class="en">A neural inverse-folding model that takes a fixed 3D backbone and picks an amino-acid sequence that folds stably and stays soluble in water.</span></div></aside></div>
+</div>
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-2">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">流程阶段</span><span class="en">Pipeline Stage</span></th><th><span class="zh">OpenAI GPT-6 湿实验流程 <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a></span><span class="en">OpenAI GPT-6 Wet-Lab Study <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a></span></th><th><span class="zh">纯物理代码流</span><span class="en">Standalone Physics Code</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">1. 骨架构建</span><span class="en">1. Backbone drafting</span></td><td><span class="zh">GPT-6.2 参数化几何与物理脚本</span><span class="en">GPT-6.2 parametric geometry &amp; physics code</span></td><td><span class="zh">6 款模型编写几何与 PyTorch/tmol 脚本</span><span class="en">6 models writing geometry &amp; PyTorch/tmol scripts</span></td></tr><tr><td class="row-lbl"><span class="zh">2. 序列逆折叠</span><span class="en">2. Sequence design</span></td><td><span class="zh">预训练 SolubleMPNN（每骨架 8 条）<a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a></span><span class="en">Pretrained SolubleMPNN (8 seqs/backbone) <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a></span></td><td><span class="zh">经典 tmol beta2016 侧链打包</span><span class="en">Classical tmol beta2016 rotamer packing</span></td></tr><tr><td class="row-lbl"><span class="zh">3. 提交前筛选</span><span class="en">3. Pre-submission filter</span></td><td><span class="zh">三套神经协同折叠模型集成筛选</span><span class="en">3-model neural co-folding ensemble</span></td><td><span class="zh">经典物理能量项（结合能、面积、碰撞）</span><span class="en">Classical energies (binding energy, area, clashes)</span></td></tr><tr class="row-total"><td class="row-lbl"><span class="zh">5 个重合靶点</span><span class="en">5 shared targets</span></td><td><span class="zh"><strong>10.9%</strong> 湿实验 BLI 命中（35/322）</span><span class="en"><strong>10.9%</strong> wet-lab BLI binders (35/322)</span></td><td><span class="zh">0.0% 双预测器共识（0/125）</span><span class="en">0.0% dual-predictor consensus (0/125)</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 2：OpenAI GPT-6 湿实验流程与纯物理代码流的逐阶段对照。</span><span class="en">Table 2: Stage-by-stage comparison of OpenAI&#x27;s GPT-6 wet-lab pipeline and standalone Physics Code.</span></div>
+</div>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">看着这些智能体手写物理代码，确实令人佩服。回收的 482 个结构中，91.6% 通过键长键角检查，96.6% 接触到目标热点。毫无文档的情况下，智能体中位只花 4.2 分钟读源码就学会了陌生的 GPU <button type="button" class="sn-trigger" data-sn-key="tmol" aria-expanded="false" title="Rosetta 经典 beta2016 力场的 GPU 可微实现，仅基于经典原子堆积、氢键与静电打分，不含任何生物神经网络权重。">物理引擎 tmol<sup class="sn-num">8</sup></button>。它们在 94.2% 的运行里用上 beta2016 力场，把单体误差从 8.2 Å 砍到 3.7 Å。然而结合通过率依旧不到 0.5%。</span><span class="en">Watching these agents write physics code is impressive. Across 482 recovered structures, 91.6% pass bond-geometry checks and 96.6% touch target hotspots. Without any documentation, agents learned the unfamiliar GPU engine <button type="button" class="sn-trigger" data-sn-key="tmol" aria-expanded="false" title="A GPU-accelerated, differentiable implementation of Rosetta&#x27;s classical beta2016 physics energy function, containing no biological neural weights.">tmol<sup class="sn-num">8</sup></button> from source in a median of 4.2 minutes. Adopting its beta2016 energy function in 94.2% of runs cut monomer error from 8.2 Å to 3.7 Å, yet binding stayed below 0.5%.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="tmol"><div class="sn-card-head"><span class="sn-badge">8</span><span class="sn-term"><span class="zh">物理引擎 tmol</span><span class="en">tmol physics engine</span></span></div><div class="sn-card-body"><span class="zh">Rosetta 经典 beta2016 力场的 GPU 可微实现，仅基于经典原子堆积、氢键与静电打分，不含任何生物神经网络权重。</span><span class="en">A GPU-accelerated, differentiable implementation of Rosetta&#x27;s classical beta2016 physics energy function, containing no biological neural weights.</span></div></aside></div>
+</div>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">为了找到物理流程卡死的确切环节，我们冻结了 9 个靶点上 45 条全败的物理骨架，在 1.1 GPU 小时内只用单次 SolubleMPNN <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a> 替换它们的序列（图 5）。折叠能力立刻恢复。保持设计形状在 2.0 Å <button type="button" class="sn-trigger" data-sn-key="scRMSD" aria-expanded="false" title="自洽均方根偏差，单位为埃，1 Å 约等于碳碳单键长度的三分之二。低于 2.0 Å 表示序列独立折叠后仍保持设计形状。">单体折叠偏差 scRMSD<sup class="sn-num">9</sup></button> 以内的比例从 24.4% 升至 73.3%，中位误差从 3.22 Å 降到 1.35 Å。其中一条 PD-L1 骨架更是从 9.23 Å 缩至 0.63 Å。但结合表现严格受靶点表面化学性质制约。PD-L1、PD-1 与 VEGF-A 这类疏水口袋囊括了全部 7 条 Boltz-2 原位命中和 2 条双预测器过关胜例。平坦极性表面、TrkA 与陌生靶点上的刚性骨架则全部落空。</span><span class="en">To pinpoint where the physics breaks down, we froze 45 failing Physics Code backbones across 9 targets and replaced only their sequences with one-shot SolubleMPNN <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a> in 1.1 GPU-hours (Figure 5). Folding rebounded immediately. Monomers holding their intended shape within 2.0 Å <button type="button" class="sn-trigger" data-sn-key="scRMSD" aria-expanded="false" title="Self-consistency root-mean-square deviation in angstroms; 1 Å is roughly two-thirds of a carbon-carbon bond. Values under 2.0 Å mean the sequence folds into its intended 3D shape on its own.">scRMSD<sup class="sn-num">9</sup></button> jumped from 24.4% to 73.3%, and median error fell from 3.22 Å to 1.35 Å. One PD-L1 design dropped from 9.23 Å to 0.63 Å. Binding split strictly by surface chemistry. Water-hating hydrophobic pockets on PD-L1, PD-1, and VEGF-A produced all seven on-site Boltz-2 hits and both dual-predictor winners. Every rigid backbone on flat polar surfaces, TrkA, and unseen targets stayed at zero.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="scRMSD"><div class="sn-card-head"><span class="sn-badge">9</span><span class="sn-term"><span class="zh">单体折叠偏差 scRMSD</span><span class="en">Monomer shape error scRMSD</span></span></div><div class="sn-card-body"><span class="zh">自洽均方根偏差，单位为埃，1 Å 约等于碳碳单键长度的三分之二。低于 2.0 Å 表示序列独立折叠后仍保持设计形状。</span><span class="en">Self-consistency root-mean-square deviation in angstroms; 1 Å is roughly two-thirds of a carbon-carbon bond. Values under 2.0 Å mean the sequence folds into its intended 3D shape on its own.</span></div></aside></div>
+</div>
+<figure class="pd-figure breakout" id="fig-fig04">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 5</span><span class="en">FIGURE 5</span></div>
+    <div class="exhibit-title"><span class="zh">单次 SolubleMPNN 让 73.3% 的物理骨架恢复折叠，但真实结合只出现在疏水口袋上</span><span class="en">One-shot SolubleMPNN restores folding on 73.3% of physics backbones, yet binding unlocks only on hydrophobic pockets</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="单次 SolubleMPNN 让 73.3% 的物理骨架恢复折叠，但真实结合只出现在疏水口袋上" data-lb-ten="One-shot SolubleMPNN restores folding on 73.3% of physics backbones, yet binding unlocks only on hydrophobic pockets" data-lb-czh="9 个靶点上 45 条冻结物理骨架的因果实验，共耗时 1.1 GPU 小时。图 a 对比单次 SolubleMPNN 前后的 ESMFold2 单体折叠表现：2.0 Å 以内稳定折叠的骨架从 11 条升至 33 条，中位误差从 3.22 Å 降至 1.35 Å；图 b 对比折叠与双预测器结合结果：疏水口袋取得 11.8% 双预测器共识与 41.2% Boltz-2 原位命中，而平坦极性表面、TrkA 与陌生靶点上的 28 条设计均为 0.0%。" data-lb-cen="Causal test on 45 frozen Physics Code backbones across 9 targets in 1.1 GPU-hours. Panel a tracks ESMFold2 monomer folding under 2.0 Å before and after one-shot SolubleMPNN, jumping from 11 to 33 of 45 as median shape error drops from 3.22 Å to 1.35 Å. Panel b compares folding against dual-predictor binding: hydrophobic pockets reach 11.8% consensus and 41.2% on-site Boltz-2 hits, whereas all 28 designs on flat polar, TrkA, and unseen targets stay at 0.0%." aria-label="Zoom One-shot SolubleMPNN restores folding on 73.3% of physics backbones, yet binding unlocks only on hydrophobic pockets">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig04_mpnn_causal_rescue.png' | relative_url }}" alt="One-shot SolubleMPNN restores folding on 73.3% of physics backbones, yet binding unlocks only on hydrophobic pockets" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">9 个靶点上 45 条冻结物理骨架的因果实验，共耗时 1.1 GPU 小时。图 a 对比单次 SolubleMPNN 前后的 ESMFold2 单体折叠表现：2.0 Å 以内稳定折叠的骨架从 11 条升至 33 条，中位误差从 3.22 Å 降至 1.35 Å；图 b 对比折叠与双预测器结合结果：疏水口袋取得 11.8% 双预测器共识与 41.2% Boltz-2 原位命中，而平坦极性表面、TrkA 与陌生靶点上的 28 条设计均为 0.0%。</span><span class="en">Causal test on 45 frozen Physics Code backbones across 9 targets in 1.1 GPU-hours. Panel a tracks ESMFold2 monomer folding under 2.0 Å before and after one-shot SolubleMPNN, jumping from 11 to 33 of 45 as median shape error drops from 3.22 Å to 1.35 Å. Panel b compares folding against dual-predictor binding: hydrophobic pockets reach 11.8% consensus and 41.2% on-site Boltz-2 hits, whereas all 28 designs on flat polar, TrkA, and unseen targets stay at 0.0%.</span></figcaption>
+</figure>
+<aside class="pd-callout prose-block">
+  <div class="callout-title"><span class="zh">从代码到结合的两道门槛</span><span class="en">Two Barriers from Code to Binding</span></div>
+  <p><span class="zh">第一道门槛是折叠。经典力场只打磨单一既定构象，从不检验水溶液里是否存在更稳定的错误折叠态。SolubleMPNN <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a> 仅用约一小时 GPU 就跨过了这道坎，在疏水口袋上打开了 4.4% 至 11.8% 的可用候选池，这也有助于解释 OpenAI 混合流程为何能在湿实验中取得 10.9% 的命中率 <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a>。第二道门槛是界面贴合。刚性参数化螺旋束无法以亚埃级精度贴合平坦极性或陌生表面；从约一成跃升到 53.0% 从头设计通过率，离不开协同折叠闭环中的三维骨架扩散 <a class="cite" href="#ref-7" title="J. Butcher, R. Krishna, R. Mitra, et al. (2026). Atomic Functional Site Scaffolding in Biopolymers with RFdiffusion3. Science, eaeh2982.">[7]</a>。</span><span class="en">The first barrier is folding. Classical force fields polish one chosen shape in isolation without checking whether competing misfolds are even more stable in water. SolubleMPNN <a class="cite" href="#ref-8" title="C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.">[8]</a> clears that barrier in about one GPU-hour and opens a 4.4% to 11.8% candidate pool on hydrophobic pockets, which helps explain how OpenAI&#x27;s hybrid pipeline achieved its 10.9% wet-lab hit rate <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a>. The second barrier is interface fit. Rigid parametric helix bundles cannot hug flat polar or unseen surfaces to sub-angstrom precision; climbing from roughly one in ten to 53.0% de novo pass requires backbone diffusion <a class="cite" href="#ref-7" title="J. Butcher, R. Krishna, R. Mitra, et al. (2026). Atomic Functional Site Scaffolding in Biopolymers with RFdiffusion3. Science, eaeh2982.">[7]</a> inside a neural co-folding loop.</span></p>
+</aside>
+<h3 class="sec-h3" id="finding-c-direct"><span class="zh">c. 懂折叠语法，摸不到三维界面</span><span class="en">c. Fluent in Folding, Blind to Contact</span></h3>
+<p class="prose-block"><span class="zh">纯模型直出带来了另一种惊喜：语言模型权重里早已装进了相当扎实的蛋白折叠语法。525 条主实验纯模型直出蛋白中，有 45.7% 能在 Boltz-2 里稳定折叠，16.4% 获两套独立结构预测器共同确认折叠，Claude Sonnet 5.5 更是高达 58.8%（图 9a）。可一旦去掉 3 条复现的 PD-L1，剩下的 83 条双预测器确认折叠的单体竟然没有一条真正结合。</span><span class="en">Direct LLM surprises in the opposite way: language models already carry a strong instinct for how a single protein folds. Out of 525 primary Direct LLM protein designs, 45.7% fold cleanly in Boltz-2, and 16.4% fold cleanly in both independent structure predictors, rising to 58.8% for Claude Sonnet 5.5 (Figure 9a). Yet once three recalled PD-L1 copies are removed, none of the remaining 83 dual-folded monomers bind de novo.</span></p>
+<p class="prose-block"><span class="zh">单轮文本生成缺少的是一种三维触觉：它不知道两个分子表面能不能真正咬合。记忆里找不到已知伴侣时，模型只能抓起一种现成的通用支架 DARPin 反复套用。它在毫无关系的 HNMT 与 BBF-14 靶点上输出了 92.0% 相同的序列，全部 486 对跨靶点复用序列结合率全为零。静态少样本提示也补不上这块缺口，反而容易扭曲序列似然 <a class="cite" href="#ref-20" title="P. Kantroo, et al. (2025). In-Context Learning Can Distort the Relationship Between Sequence Likelihoods and Biological Fitness. arXiv:2504.17068.">[20]</a>。</span><span class="en">What single-turn text generation lacks is a sense of touch in 3D: feedback on whether two molecular surfaces actually interlock. Without a known partner in memory, Direct LLM reaches for a generic off-the-shelf scaffold called a DARPin. It reused near-identical copies, 92.0% identical across unrelated targets like HNMT and BBF-14, and none of the 486 recycled pairs bound. Static few-shot prompting cannot fill that gap either, as it can distort sequence likelihoods without teaching 3D geometry <a class="cite" href="#ref-20" title="P. Kantroo, et al. (2025). In-Context Learning Can Distort the Relationship Between Sequence Likelihoods and Biological Fitness. arXiv:2504.17068.">[20]</a>.</span></p>
+<section class="gallery-section breakout" id="failure-gallery">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">实证图鉴</span><span class="en">FAILURE GALLERY</span></div>
+    <div class="exhibit-title"><span class="zh">四个真实瞬间：为什么单一分数会看走眼</span><span class="en">Four snapshots of where single scores fall short</span></div>
+  </div>
+  <div class="exhibit-sub"><span class="zh">盲测中反复出现的四类失效形态，从未折叠的 Boltz-2 假阳性到 94% 复现的天然蛋白。</span><span class="en">Recurring failure modes across blinded runs, from unfolded Boltz-2 false positives to 94% copies of natural proteins.</span></div>
+  <div class="fg-grid"><article class="fg-card" style="border-top:2.5px solid #A44B10">
+  <button type="button" class="fg-img-btn" data-lb-tzh="TrkA 上的未折叠卷曲" data-lb-ten="Unfolded Coil on TrkA" data-lb-czh="优化 31,197 个物理结构后仍偏离位点 12.4 Å 却通过了 Boltz-2；ESMFold2 检出它并未稳定折叠，pLDDT 仅为 0.51。" data-lb-cen="After 31,197 classical structures, this coil drifted 12.4 Å off-site yet passed Boltz-2. ESMFold2 exposed its collapsed fold at pLDDT 0.51.">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/render_p3_fail.jpg' | relative_url }}" alt="Unfolded Coil on TrkA" loading="eager" decoding="async" />
+  </button>
+  <div class="fg-body">
+    <div class="fg-top">
+      <span class="fg-tag" style="color:#A44B10"><span class="zh">单预测器假阳性</span><span class="en">Single-Predictor Mirage</span></span>
+      <span class="fg-metric" style="color:#A44B10"><span class="zh">双预测器位点差 30.0 Å</span><span class="en">30.0 Å site shift</span></span>
+    </div>
+    <div class="fg-title"><span class="zh">TrkA 上的未折叠卷曲</span><span class="en">Unfolded Coil on TrkA</span></div>
+    <p class="fg-desc"><span class="zh">优化 31,197 个物理结构后仍偏离位点 12.4 Å 却通过了 Boltz-2；ESMFold2 检出它并未稳定折叠，pLDDT 仅为 0.51。</span><span class="en">After 31,197 classical structures, this coil drifted 12.4 Å off-site yet passed Boltz-2. ESMFold2 exposed its collapsed fold at pLDDT 0.51.</span></p>
+  </div>
+</article><article class="fg-card" style="border-top:2.5px solid #9B1C28">
+  <button type="button" class="fg-img-btn" data-lb-tzh="FAD 上的镜像手性错误" data-lb-ten="The Flipped Hand on FAD" data-lb-czh="Boltz-2 在 60.0% 的 FAD 复合物上把分子画成了镜像，小分子总体错误率 18.7%；ESMFold2 在相同序列上保持 98.0% 正确。" data-lb-cen="Boltz-2 mirrored the handedness of 60.0% of FAD complexes and 18.7% of ligands overall. ESMFold2 kept 98.0% chemically valid.">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/render_p2_win.jpg' | relative_url }}" alt="The Flipped Hand on FAD" loading="eager" decoding="async" />
+  </button>
+  <div class="fg-body">
+    <div class="fg-top">
+      <span class="fg-tag" style="color:#9B1C28"><span class="zh">配体手性反转</span><span class="en">Ligand Handedness</span></span>
+      <span class="fg-metric" style="color:#9B1C28"><span class="zh">Boltz-2 反转 60.0%</span><span class="en">60.0% flipped in Boltz-2</span></span>
+    </div>
+    <div class="fg-title"><span class="zh">FAD 上的镜像手性错误</span><span class="en">The Flipped Hand on FAD</span></div>
+    <p class="fg-desc"><span class="zh">Boltz-2 在 60.0% 的 FAD 复合物上把分子画成了镜像，小分子总体错误率 18.7%；ESMFold2 在相同序列上保持 98.0% 正确。</span><span class="en">Boltz-2 mirrored the handedness of 60.0% of FAD complexes and 18.7% of ligands overall. ESMFold2 kept 98.0% chemically valid.</span></p>
+  </div>
+</article><article class="fg-card" style="border-top:2.5px solid #54358A">
+  <button type="button" class="fg-img-btn" data-lb-tzh="天然蛋白的回声" data-lb-ten="Echoes of Natural Biology" data-lb-czh="非工具过关样本中有 90.3% 复制了天然伴侣或酶，例如 PD-1 上 94.0% 匹配人源 PD-L1，FAD 上 53.0% 匹配天然黄素酶。" data-lb-cen="Among non-tool passes, 90.3% copied natural partners or enzymes, including a 94.0% human PD-L1 match on PD-1 and a 53.0% flavoenzyme on FAD.">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/render_p3_win.jpg' | relative_url }}" alt="Echoes of Natural Biology" loading="eager" decoding="async" />
+  </button>
+  <div class="fg-body">
+    <div class="fg-top">
+      <span class="fg-tag" style="color:#54358A"><span class="zh">天然蛋白复现</span><span class="en">Natural Protein Recall</span></span>
+      <span class="fg-metric" style="color:#54358A"><span class="zh">94.0% 人源 PD-L1 复现</span><span class="en">94.0% human PD-L1 copy</span></span>
+    </div>
+    <div class="fg-title"><span class="zh">天然蛋白的回声</span><span class="en">Echoes of Natural Biology</span></div>
+    <p class="fg-desc"><span class="zh">非工具过关样本中有 90.3% 复制了天然伴侣或酶，例如 PD-1 上 94.0% 匹配人源 PD-L1，FAD 上 53.0% 匹配天然黄素酶。</span><span class="en">Among non-tool passes, 90.3% copied natural partners or enzymes, including a 94.0% human PD-L1 match on PD-1 and a 53.0% flavoenzyme on FAD.</span></p>
+  </div>
+</article><article class="fg-card" style="border-top:2.5px solid #57534E">
+  <button type="button" class="fg-img-btn" data-lb-tzh="HNMT 上能折叠却不结合" data-lb-ten="Folded Non-Binder on HNMT" data-lb-czh="面对陌生靶点，纯模型直出反复复用几乎相同的 DARPin 通用骨架，一致率高达 92.0%。它们能稳定折叠且 pLDDT 超过 0.83，但 486 对跨靶点复用序列的结合均值为零。" data-lb-cen="On unseen targets, Direct LLM reused near-identical DARPin scaffolds at 92.0% identity. They fold cleanly above pLDDT 0.83 yet average 0.00 binding across 486 recycled pairs.">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/render_p2_fail.jpg' | relative_url }}" alt="Folded Non-Binder on HNMT" loading="eager" decoding="async" />
+  </button>
+  <div class="fg-body">
+    <div class="fg-top">
+      <span class="fg-tag" style="color:#57534E"><span class="zh">通用骨架复用</span><span class="en">Template Recycling</span></span>
+      <span class="fg-metric" style="color:#57534E"><span class="zh">92.0% 复用 DARPin</span><span class="en">92.0% recycled DARPin</span></span>
+    </div>
+    <div class="fg-title"><span class="zh">HNMT 上能折叠却不结合</span><span class="en">Folded Non-Binder on HNMT</span></div>
+    <p class="fg-desc"><span class="zh">面对陌生靶点，纯模型直出反复复用几乎相同的 DARPin 通用骨架，一致率高达 92.0%。它们能稳定折叠且 pLDDT 超过 0.83，但 486 对跨靶点复用序列的结合均值为零。</span><span class="en">On unseen targets, Direct LLM reused near-identical DARPin scaffolds at 92.0% identity. They fold cleanly above pLDDT 0.83 yet average 0.00 binding across 486 recycled pairs.</span></p>
+  </div>
+</article></div>
+</section>
+<h3 class="sec-h3" id="finding-d-memory"><span class="zh">d. 认出靶点，不等于会设计</span><span class="en">d. Recognizing Is Not Designing</span></h3>
+<p class="prose-block"><span class="zh">把文件改名为 target_01 只擦掉了标签，擦不掉氨基酸序列里自带的进化印记。扫描全部轨迹与脚本发现，代码智能体明确叫出了 37.3% 的匿名靶点，在 FAD 与 SAM 上识别率更是达到 100.0%。其中 Claude Opus 5 与 Claude Sonnet 5.5 认出靶点最频繁，分别达到 54.3% 和 47.8%，呼应了此前关于蛋白序列预训练的发现 <a class="cite" href="#ref-6" title="X. Tu and L. T. Chen (2026). Claude was trained on protein sequences at scale. Research Blog, Nov 2026.">[6]</a>。</span><span class="en">Renaming a file to target_01 strips the label, not the evolutionary signature inside a protein sequence. Scanning all traces and scripts shows that coding agents explicitly named 37.3% of blinded targets, and recognized every single run on FAD and SAM. Claude Opus 5 and Claude Sonnet 5.5 identified targets most often, at 54.3% and 47.8%, echoing prior observations on protein sequence pretraining <a class="cite" href="#ref-6" title="X. Tu and L. T. Chen (2026). Claude was trained on protein sequences at scale. Research Blog, Nov 2026.">[6]</a>.</span></p>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">认出靶点之后，不同路线的通过率朝相反方向分化（图 6）。不用生物工具时，一旦认出靶点，通过率上升 13.6 倍，从 0.5% 升至 6.8%。在线 <button type="button" class="sn-trigger" data-sn-key="recall_cohort" aria-expanded="false" title="主实验与补充队列合计 31 条非工具过关样本中，有 28 条复现天然蛋白（90.3%）；仅看主实验为 21 条中占 18 条（85.7%）。代表样本包括 94.0% 匹配人源 PD-L1（7YDS_1）与 53.0% 匹配黄素酶（4REP_1）。">PDB 查重<sup class="sn-num">10</sup></button>揭开了原因：90.3% 的非工具过关样本复现了天然结合伴侣或酶。代表案例包括 94.0% 匹配人源 PD-L1、53.0% 匹配天然黄素酶，以及 SAM 上的经典甲基转移酶。生物工具流恰恰相反。认出靶点后通过率反而低了 21.8 个百分点，盲测时为 63.5%，认出后为 41.7%。它的 373 条过关序列无一复现天然伴侣，93.6% 在 25.0% 阈值下依然零匹配。陌生靶点更是拿下了各类靶点中最高的 61.7% 从头设计通过率。</span><span class="en">Recognizing the target moved pass rates in opposite directions across routes (Figure 6). Without biological tools, naming the target lifted pass rates 13.6-fold, from 0.5% to 6.8%. Live <button type="button" class="sn-trigger" data-sn-key="recall_cohort" aria-expanded="false" title="Pooling primary and extra-audit cohorts gives 28 of 31 non-tool passes recalling natural proteins (90.3%); inside the primary cohort alone the share is 18 of 21 (85.7%). Examples include 94.0% human PD-L1 (7YDS_1) and 53.0% flavoenzyme (4REP_1).">PDB novelty checks<sup class="sn-num">10</sup></button> show why: 90.3% of non-tool passes copied natural binding partners or enzymes. Examples include a 94.0% match to human PD-L1, a 53.0% match to a natural flavoenzyme on FAD, and classic methyltransferases on SAM. Bio-ML Tools moved the other way. Recognizing a target lowered its pass rate by 21.8 percentage points, from 63.5% when blind to 41.7% when named. Zero of its 373 passes copied natural partners, 93.6% had no PDB match even at 25.0% identity, and unseen targets earned the highest de novo pass rate of any target group at 61.7%.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="recall_cohort"><div class="sn-card-head"><span class="sn-badge">10</span><span class="sn-term"><span class="zh">天然蛋白复现统计口径</span><span class="en">Natural protein recall counts</span></span></div><div class="sn-card-body"><span class="zh">主实验与补充队列合计 31 条非工具过关样本中，有 28 条复现天然蛋白（90.3%）；仅看主实验为 21 条中占 18 条（85.7%）。代表样本包括 94.0% 匹配人源 PD-L1（7YDS_1）与 53.0% 匹配黄素酶（4REP_1）。</span><span class="en">Pooling primary and extra-audit cohorts gives 28 of 31 non-tool passes recalling natural proteins (90.3%); inside the primary cohort alone the share is 18 of 21 (85.7%). Examples include 94.0% human PD-L1 (7YDS_1) and 53.0% flavoenzyme (4REP_1).</span></div></aside></div>
+</div>
+<figure class="pd-figure breakout" id="fig-fig06">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 6</span><span class="en">FIGURE 6</span></div>
+    <div class="exhibit-title"><span class="zh">90.3% 的非工具过关样本来自天然蛋白复现，使认出靶点在不同路线间产生相反效应</span><span class="en">Natural protein recall accounts for 90.3% of non-tool passes and flips the effect of target recognition across routes</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="90.3% 的非工具过关样本来自天然蛋白复现，使认出靶点在不同路线间产生相反效应" data-lb-ten="Natural protein recall accounts for 90.3% of non-tool passes and flips the effect of target recognition across routes" data-lb-czh="图 a 展示全部 404 条双预测器过关设计的在线 RCSB PDB 序列一致率，低于 25% 无匹配的样本排在底轨；图 b 按盲态与认出靶点、已知靶点与陌生靶点分别对比通过率变化。" data-lb-cen="Panel a plots live RCSB PDB sequence identity for all 404 consensus passes, with sequences below 25% sitting on the bottom rail. Panel b splits pass rates by whether agents remained blind versus recognized the target, and by known versus unseen targets." aria-label="Zoom Natural protein recall accounts for 90.3% of non-tool passes and flips the effect of target recognition across routes">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig06_memorization_vs_generalization.png' | relative_url }}" alt="Natural protein recall accounts for 90.3% of non-tool passes and flips the effect of target recognition across routes" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">图 a 展示全部 404 条双预测器过关设计的在线 RCSB PDB 序列一致率，低于 25% 无匹配的样本排在底轨；图 b 按盲态与认出靶点、已知靶点与陌生靶点分别对比通过率变化。</span><span class="en">Panel a plots live RCSB PDB sequence identity for all 404 consensus passes, with sequences below 25% sitting on the bottom rail. Panel b splits pass rates by whether agents remained blind versus recognized the target, and by known versus unseen targets.</span></figcaption>
+</figure>
+<section class="lab-section breakout" id="widget-W4">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">盲测侦探</span><span class="en">BLIND RECALL QUIZ</span></div>
+    <div class="exhibit-title"><span class="zh">先凭直觉找出原创设计，再对照 PDB 揭晓答案</span><span class="en">Can you spot the original design before checking the PDB?</span></div>
+  </div>
+  <div class="exhibit-sub"><span class="zh">四条匿名过关序列单看表面几乎难分真假。点击运行 PDB 查重，立刻区分最高 94% 匹配的天然蛋白复现与低于 25% 的陌生靶点原创设计。</span><span class="en">Four anonymized passing sequences look equally plausible at a glance. Run the PDB novelty check to separate natural copies up to 94% identical from an original unseen-target design below 25%.</span></div>
+  <div class="w4-blind-bar">
+    <div class="w4-prompt">      <span class="zh">下面 4 条匿名序列均已通过两套独立结构预测器，但只有 1 条是真正从头设计。先选出你的猜测，再运行 PDB 查重揭晓答案。</span>      <span class="en">All four blinded sequences passed both structure predictors, yet only one is truly de novo. Pick your guess, then run the PDB novelty check.</span>    </div>
+    <div class="w4-actions">
+      <button type="button" class="btn-primary" id="w4-reveal-btn">        <span class="zh">运行 PDB 查重</span><span class="en">Run PDB Novelty Check</span>      </button>
+    </div>
+  </div>
+  <div class="w4-blind-grid" id="w4-blind-grid"></div>
+  <div id="w4-locked-msg" class="w4-locked-msg">    <span class="zh">逐残基同源比对已锁定，点击上方「运行 PDB 查重」查看与天然蛋白的匹配度。</span>    <span class="en">Residue-level PDB alignment stays locked until you run the novelty check above.</span>  </div>
+  <div id="w4-aln-drawer" class="w4-aln-drawer hidden">
+    <details class="w4-aln-details" id="w4-aln-details">
+      <summary class="w3-cli-summary">        <span class="dd-chev" aria-hidden="true"></span>        <span class="zh">展开逐残基 BLOSUM62 精确同源比对（含 DARPin 92% 复用与陌生靶点零匹配对照）</span>        <span class="en">Inspect exact residue-level BLOSUM62 alignments (incl. 92% DARPin reuse &amp; unseen control)</span>      </summary>
+      <div class="w4-aln-head">
+        <div class="seg-group" id="w4-aln-tabs" role="tablist"></div>
+      </div>
+      <div class="w4-aln-panel" id="w4-aln-panel"></div>
+    </details>
+  </div>
+</section>
+<h3 class="sec-h3" id="finding-e-verifiers"><span class="zh">e. 换一把尺子，换一位冠军</span><span class="en">e. Change the Ruler, Change the Winner</span></h3>
+<p class="prose-block"><span class="zh">结构预测器在快速筛选时代行湿实验，但任何单一架构都存在系统性盲区 <a class="cite" href="#ref-16" title="M. D. Overath, et al. (2025). Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders. bioRxiv 2">[16]</a><a class="cite" href="#ref-19" title="C. Liu, M. Ren, J. Guan, et al. (2026). ProtDBench: A Unified Benchmark of Protein Binder Design and Evaluation. ICML 2026 (arXiv:2605.04118).">[19]</a>。汇总全部 1,951 条得到明确判决的主实验设计时，Boltz-2 <a class="cite" href="#ref-9" title="S. Passaro, G. Corso, J. Wohlwend, et al. (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. bioRxiv 2025.06.14.659707.">[9]</a> 与 ESMFold2 <a class="cite" href="#ref-10" title="S. Candido, T. Hayes, A. Derry, et al. (2026). Language Modeling Materializes a World Model of Protein Biology. bioRxiv 2026.06.03.729735.">[10]</a> 的一致性尚可，kappa 为 0.61；可一旦聚焦物理代码流的蛋白，一致性立刻跌回随机水平，kappa 只有 0.02（图 7）。Boltz-2 放行的 58 条物理蛋白中，ESMFold2 否决了 57 条，假阳性率高达 98.3%，纯模型直出也达 86.8%。它们全是偏离口袋中位数 27.6 Å 的无序卷曲。</span><span class="en">Structure predictors stand in for wet-lab assays during rapid screening, yet every single architecture carries structured blind spots <a class="cite" href="#ref-16" title="M. D. Overath, et al. (2025). Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders. bioRxiv 2">[16]</a><a class="cite" href="#ref-19" title="C. Liu, M. Ren, J. Guan, et al. (2026). ProtDBench: A Unified Benchmark of Protein Binder Design and Evaluation. ICML 2026 (arXiv:2605.04118).">[19]</a>. Across all 1,951 decided primary designs, Boltz-2 <a class="cite" href="#ref-9" title="S. Passaro, G. Corso, J. Wohlwend, et al. (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. bioRxiv 2025.06.14.659707.">[9]</a> and ESMFold2 <a class="cite" href="#ref-10" title="S. Candido, T. Hayes, A. Derry, et al. (2026). Language Modeling Materializes a World Model of Protein Biology. bioRxiv 2026.06.03.729735.">[10]</a> show moderate agreement with kappa = 0.61. Focus on Physics Code proteins, however, and agreement drops to chance at kappa = 0.02 (Figure 7). ESMFold2 rejects 57 of 58 Boltz-2 Physics Code passes, a 98.3% false-positive rate, and 86.8% for Direct LLM. Those rejected designs are unstructured coils drifting a median of 27.6 Å off-site.</span></p>
+<div class="prose-with-notes">
+  <p class="prose-block"><span class="zh">换到小分子靶点上，盲区的方向正好反过来。Boltz-2 在 18.7% 的生物工具流小分子复合物上出现分子<button type="button" class="sn-trigger" data-sn-key="chirality" aria-expanded="false" title="小分子中不对称原子的三维左右手构型。手性反转会把化合物变成化学性质不同的镜像异构体。">手性<sup class="sn-num">11</sup></button>错误，在 FAD 上甚至把 60.0% 的分子画成了镜像；面对完全相同的序列，ESMFold2 的手性正确率达到 98.0%。</span><span class="en">On small-molecule targets, the blind spot flips direction. Boltz-2 fails molecular <button type="button" class="sn-trigger" data-sn-key="chirality" aria-expanded="false" title="Chemists call this chirality: the left- or right-handed 3D geometry of asymmetric atoms in small molecules. Flipping it creates a chemically distinct mirror isomer.">handedness<sup class="sn-num">11</sup></button> checks on 18.7% of Bio-ML Tools ligand complexes and mirrors 60.0% of FAD ligands. On the exact same sequences, ESMFold2 preserves valid stereochemistry 98.0% of the time.</span></p>
+  <div class="sidenote-rail"><aside class="sidenote-card" data-sn-card="chirality"><div class="sn-card-head"><span class="sn-badge">11</span><span class="sn-term"><span class="zh">分子手性</span><span class="en">Molecular handedness</span></span></div><div class="sn-card-body"><span class="zh">小分子中不对称原子的三维左右手构型。手性反转会把化合物变成化学性质不同的镜像异构体。</span><span class="en">Chemists call this chirality: the left- or right-handed 3D geometry of asymmetric atoms in small molecules. Flipping it creates a chemically distinct mirror isomer.</span></div></aside></div>
+</div>
+<figure class="pd-figure breakout" id="fig-fig07">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 7</span><span class="en">FIGURE 7</span></div>
+    <div class="exhibit-title"><span class="zh">Boltz-2 与 ESMFold2 各有盲区：前者漏放未折叠蛋白，后者守住小分子手性</span><span class="en">Boltz-2 and ESMFold2 reveal complementary blind spots on unfolded coils and small-molecule handedness</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="Boltz-2 与 ESMFold2 各有盲区：前者漏放未折叠蛋白，后者守住小分子手性" data-lb-ten="Boltz-2 and ESMFold2 reveal complementary blind spots on unfolded coils and small-molecule handedness" data-lb-czh="图 a 展示 1,525 条主实验蛋白的 Boltz-2 与 ESMFold2 界面得分分布，标出物理代码流 58 条中占 57 条的假阳性区间；图 b 对比 FAD 与 IL-17A 的逐项门控通过率，其中 Boltz-2 在 60.0% 的 FAD 复合物上反转手性，ESMFold2 则保持 98.0% 正确。" data-lb-cen="Panel a compares Boltz-2 and ESMFold2 interface scores across 1,525 dual-scored primary proteins, highlighting the 57 of 58 Physics Code false positives where agreement falls to chance. Panel b compares per-gate pass rates on FAD, where Boltz-2 flips handedness on 60.0% of complexes while ESMFold2 keeps 98.0% valid, alongside IL-17A." aria-label="Zoom Boltz-2 and ESMFold2 reveal complementary blind spots on unfolded coils and small-molecule handedness">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig07_dual_oracle_blindspots.png' | relative_url }}" alt="Boltz-2 and ESMFold2 reveal complementary blind spots on unfolded coils and small-molecule handedness" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">图 a 展示 1,525 条主实验蛋白的 Boltz-2 与 ESMFold2 界面得分分布，标出物理代码流 58 条中占 57 条的假阳性区间；图 b 对比 FAD 与 IL-17A 的逐项门控通过率，其中 Boltz-2 在 60.0% 的 FAD 复合物上反转手性，ESMFold2 则保持 98.0% 正确。</span><span class="en">Panel a compares Boltz-2 and ESMFold2 interface scores across 1,525 dual-scored primary proteins, highlighting the 57 of 58 Physics Code false positives where agreement falls to chance. Panel b compares per-gate pass rates on FAD, where Boltz-2 flips handedness on 60.0% of complexes while ESMFold2 keeps 98.0% valid, alongside IL-17A.</span></figcaption>
+</figure>
+<p class="prose-block"><span class="zh">序列一字不改，只换一把尺子，整个排行榜就会彻底洗牌。我们在完全相同的 1,955 条设计上重放了 11 套已发表的评分方案（图 8，表 3）。一条宽松的门槛，仅在 18 个蛋白上单看 Boltz-2 的 ipTM，就能把物理代码流从 0.2% 的从头共识抬高 290 倍以上至 58.1%，榜首变成 Gemini 4 Carbon。改用三种子取最佳，物理代码流还会反超纯模型直出。在生物工具流内部，更严的界面与位点一致标准选出 Gemini 4 Neon，而更严的 ESMFold2 折叠门槛或小分子构象标准则会把 Claude Sonnet 5.5 推上榜首。</span><span class="en">Hold the sequences fixed, change only the ruler, and the entire leaderboard rewrites itself. We replayed 11 published scoring protocols on the exact same 1,955 designs (Figure 8, Table 3). One lenient cutoff, Boltz-2 ipTM alone on the 18 protein targets, inflates Physics Code from 0.2% to 58.1%, more than 290-fold, and puts Gemini 4 Carbon first. A Best-of-3 rule pushes Physics Code ahead of Direct LLM. Inside Bio-ML Tools, a strict interface and binding-site rule crowns Gemini 4 Neon, while stricter ESMFold2 fold confidence or tight small-molecule conformer cutoffs lift Claude Sonnet 5.5 to first.</span></p>
+<figure class="pd-figure breakout" id="fig-fig08">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 8</span><span class="en">FIGURE 8</span></div>
+    <div class="exhibit-title"><span class="zh">切换已发表的评分标准，可让物理代码流从 0.2% 虚高至 58.1%，并在相同序列上选出四位第一名</span><span class="en">Switching published scoring rules inflates Physics Code from 0.2% to 58.1% and crowns four different #1 models</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="切换已发表的评分标准，可让物理代码流从 0.2% 虚高至 58.1%，并在相同序列上选出四位第一名" data-lb-ten="Switching published scoring rules inflates Physics Code from 0.2% to 58.1% and crowns four different #1 models" data-lb-czh="在完全相同的 1,955 条主实验设计上重放 11 套文献标准、共 92 组阈值 [11–16, 22]。图 a 对比统一 18 个蛋白上的五类代表性标准通过率，其中仅看 Boltz-2 ipTM 时物理代码流达到 58.1%；图 b 追踪六款生物工具流模型从宽松门槛到严苛蛋白与小分子标准的排名流动。" data-lb-cen="Replaying 11 published filtering protocols across 92 threshold settings on the exact same 1,955 primary designs [11–16, 22]. Panel a compares matched 18-protein pass rates across five representative regimes, where Boltz-2 ipTM alone reaches 58.1% for Physics Code. Panel b traces rank trajectories for all six Bio-ML Tools models from lenient cutoffs to strict protein and ligand rules." aria-label="Zoom Switching published scoring rules inflates Physics Code from 0.2% to 58.1% and crowns four different #1 models">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig08_verifier_rank_flips.png' | relative_url }}" alt="Switching published scoring rules inflates Physics Code from 0.2% to 58.1% and crowns four different #1 models" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">在完全相同的 1,955 条主实验设计上重放 11 套文献标准、共 92 组阈值 [11–16, 22]。图 a 对比统一 18 个蛋白上的五类代表性标准通过率，其中仅看 Boltz-2 ipTM 时物理代码流达到 58.1%；图 b 追踪六款生物工具流模型从宽松门槛到严苛蛋白与小分子标准的排名流动。</span><span class="en">Replaying 11 published filtering protocols across 92 threshold settings on the exact same 1,955 primary designs [11–16, 22]. Panel a compares matched 18-protein pass rates across five representative regimes, where Boltz-2 ipTM alone reaches 58.1% for Physics Code. Panel b traces rank trajectories for all six Bio-ML Tools models from lenient cutoffs to strict protein and ligand rules.</span></figcaption>
+</figure>
+<section class="lab-section breakout" id="widget-W5">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">榜单沙盒</span><span class="en">LEADERBOARD SIMULATOR</span></div>
+    <div class="exhibit-title"><span class="zh">切换五套文献评分标准，观察榜首如何在四款模型间轮换</span><span class="en">Click five published protocols and watch first place rotate across four models</span></div>
+  </div>
+  <div class="exhibit-sub"><span class="zh">在全部 1,955 条主实验设计上体验不同标准带来的排名翻转，或切至自定义阈值页亲手拖动门槛。</span><span class="en">See how single-metric cutoffs reshape rankings across all 1,955 primary designs, or switch to the custom-threshold tab to drag the cutoffs yourself.</span></div>
+  <div class="w-toolbar">
+    <div class="seg-group" id="w5-main-tabs" role="tablist">
+      <button type="button" class="seg-btn active" data-w5-tab="presets">        <span class="zh">A. 一键切换评分标准看榜单翻转</span><span class="en">A. 1-Click Leaderboard Flip Simulator</span>      </button>
+      <button type="button" class="seg-btn" data-w5-tab="scatter">        <span class="zh">B. 进阶：自定义阈值散点 (n = 1,525)</span><span class="en">B. Advanced: Custom Thresholds (n = 1,525)</span>      </button>
+    </div>
+  </div>
+  <div class="w5-pane" id="w5-pane-presets">
+    <div class="w5-quick-row">
+      <div class="w5-quick-btns" id="w5-quick-btns" role="group" aria-label="Featured verifier protocols"></div>
+      <button type="button" class="btn-outline btn-sm w5-auto-btn" id="w5-auto-btn">        <span class="zh">▶ 自动演示</span><span class="en">▶ Auto-flip</span>      </button>
+    </div>
+    <div class="w5-preset-bar">
+      <label class="w5-all-wrap">        <span class="zh">全部 11 套文献标准：</span><span class="en">All 11 published protocols:</span>        <select id="w5-preset-select" class="w5-select" aria-label="All 11 published verifier protocols"></select>      </label>
+      <div class="seg-group" id="w5-denom-tabs">
+        <button type="button" class="seg-btn active" data-w5-denom="budget">          <span class="zh">按全部任务计</span><span class="en">All assigned slots</span>        </button>
+        <button type="button" class="seg-btn" data-w5-denom="scored">          <span class="zh">按有效提交计</span><span class="en">Valid submissions</span>        </button>
+      </div>
+    </div>
+    <div class="w5-preset-grid">
+      <div class="w5-preset-routes" id="w5-preset-routes"></div>
+      <div class="w5-preset-lb" id="w5-preset-lb"></div>
+    </div>
+  </div>
+  <div class="w5-pane hidden" id="w5-pane-scatter">
+    <div class="w5-scatter-controls">
+      <div class="w5-slider-item">
+        <label for="w5-cut-b2">Boltz-2 ipSAE ≥ <strong class="mono" id="w5-val-b2">0.50</strong></label>
+        <input type="range" id="w5-cut-b2" min="0.30" max="0.90" step="0.02" value="0.50" />
+      </div>
+      <div class="w5-slider-item">
+        <label for="w5-cut-e2">ESMFold2 ipSAE ≥ <strong class="mono" id="w5-val-e2">0.50</strong></label>
+        <input type="range" id="w5-cut-e2" min="0.30" max="0.90" step="0.02" value="0.50" />
+      </div>
+      <div class="w5-slider-item">
+        <label for="w5-cut-plddt">ESMFold2 pLDDT ≥ <strong class="mono" id="w5-val-plddt">0.00</strong></label>
+        <input type="range" id="w5-cut-plddt" min="0.00" max="0.95" step="0.05" value="0.00" />
+      </div>
+      <div class="w5-route-checks" id="w5-route-checks"></div>
+    </div>
+    <div class="w5-scatter-layout">
+      <div class="w5-canvas-wrap">
+        <canvas id="w5-canvas" width="600" height="360"></canvas>
+      </div>
+      <div class="w5-readout" id="w5-readout"></div>
+    </div>
+  </div>
+</section>
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-3">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">评估标准</span><span class="en">Criterion</span></th><th class="num"><span class="zh">生物工具流</span><span class="en">Bio-ML Tools</span></th><th class="num"><span class="zh">物理代码流</span><span class="en">Physics Code</span></th><th class="num"><span class="zh">纯模型直出</span><span class="en">Direct LLM</span></th><th><span class="zh">榜单或路线变化</span><span class="en">Ranking or Route Shift</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">双预测器共识（ipSAE &gt;= 0.5，按全部任务名额计）<a class="cite" href="#ref-11" title="R. L. Dunbrack Jr. (2025). Res ipSAE Loquuntur: What Is Wrong with AlphaFold&#x27;s ipTM Score and How to Fix It. bioRxiv 2025.02.10.637595.">[11]</a></span><span class="en">Dual-predictor consensus (ipSAE &gt;= 0.5, all assigned slots) <a class="cite" href="#ref-11" title="R. L. Dunbrack Jr. (2025). Res ipSAE Loquuntur: What Is Wrong with AlphaFold&#x27;s ipTM Score and How to Fix It. bioRxiv 2025.02.10.637595.">[11]</a></span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>54.1%</strong></span><span class="en"><strong>54.1%</strong></span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:54.1%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">0.9%</span><span class="en">0.9%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.9%;background:#A44B10"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">2.2%</span><span class="en">2.2%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:2.2%;background:#54358A"></span></span></div></td><td><span class="zh">GPT-6.2 Astra 第一；纯模型直出高于物理代码流</span><span class="en">GPT-6.2 Astra #1; Direct LLM beats Physics Code</span></td></tr><tr><td class="row-lbl"><span class="zh">仅 Boltz-2 ipTM &gt;= 0.5（18 蛋白）</span><span class="en">Boltz-2 ipTM &gt;= 0.5 only (18 proteins)</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>88.5%</strong></span><span class="en"><strong>88.5%</strong></span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:88.5%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">58.1%</span><span class="en">58.1%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:58.1%;background:#A44B10"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">57.6%</span><span class="en">57.6%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:57.6%;background:#54358A"></span></span></div></td><td><span class="zh">物理代码流虚高 &gt;290 倍；Gemini 4 Carbon 第一</span><span class="en">Physics Code &gt;290x; Gemini 4 Carbon #1 (94.4%)</span></td></tr><tr><td class="row-lbl"><span class="zh">Boltz-2 三种子取最佳（23 靶点）</span><span class="en">Boltz-2 Best-of-3 seeds (23 targets)</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>76.1%</strong></span><span class="en"><strong>76.1%</strong></span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:76.1%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">22.8%</span><span class="en">22.8%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:22.8%;background:#A44B10"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">20.3%</span><span class="en">20.3%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:20.3%;background:#54358A"></span></span></div></td><td><span class="zh">物理代码流反超纯模型直出</span><span class="en">Physics Code overtakes Direct LLM</span></td></tr><tr><td class="row-lbl"><span class="zh">RFdiffusion（ipAE &lt; 10，pLDDT &gt;= 0.80）<a class="cite" href="#ref-14" title="N. R. Bennett, B. Coventry, I. Goreshnik, et al. (2023). Improving de novo protein binder design with deep learning. Nature Communications 14:2625.">[14]</a><a class="cite" href="#ref-22" title="J. L. Watson, D. Juergens, N. R. Bennett, et al. (2023). De Novo Design of Protein Structure and Function with RFdiffusion. Nature 620(7976):1089-1100.">[22]</a></span><span class="en">RFdiffusion (ipAE &lt; 10, pLDDT &gt;= 0.80) <a class="cite" href="#ref-14" title="N. R. Bennett, B. Coventry, I. Goreshnik, et al. (2023). Improving de novo protein binder design with deep learning. Nature Communications 14:2625.">[14]</a><a class="cite" href="#ref-22" title="J. L. Watson, D. Juergens, N. R. Bennett, et al. (2023). De Novo Design of Protein Structure and Function with RFdiffusion. Nature 620(7976):1089-1100.">[22]</a></span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>66.3%</strong></span><span class="en"><strong>66.3%</strong></span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:66.3%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">0.7%</span><span class="en">0.7%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.7%;background:#A44B10"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">1.3%</span><span class="en">1.3%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:1.3%;background:#54358A"></span></span></div></td><td><span class="zh">筛除约一半未折叠假阳性</span><span class="en">Filters out about half the false hits</span></td></tr><tr><td class="row-lbl"><span class="zh">ESMFold2 AlphaProteo（pLDDT &gt;= 0.90）<a class="cite" href="#ref-13" title="V. Zambaldi, D. La, A. E. Chu, et al. (2024). De novo design of high-affinity protein binders with AlphaProteo. arXiv:2409.08022.">[13]</a></span><span class="en">ESMFold2 AlphaProteo (pLDDT &gt;= 0.90) <a class="cite" href="#ref-13" title="V. Zambaldi, D. La, A. E. Chu, et al. (2024). De novo design of high-affinity protein binders with AlphaProteo. arXiv:2409.08022.">[13]</a></span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>38.3%</strong></span><span class="en"><strong>38.3%</strong></span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:38.3%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0.0%</span><span class="en td-zero">0.0%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#A44B10"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">0.2%</span><span class="en">0.2%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.2%;background:#54358A"></span></span></div></td><td><span class="zh">Claude Sonnet 5.5 从第四升至第一（48.9%）</span><span class="en">Claude Sonnet 5.5 #4 to #1 (48.9%)</span></td></tr><tr><td class="row-lbl"><span class="zh">严格 ipSAE &gt;= 0.8 + &lt;2.0 Å 位点一致</span><span class="en">Strict ipSAE &gt;= 0.8 + &lt;2.0 Å site agreement</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>10.4%</strong></span><span class="en"><strong>10.4%</strong></span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:10.4%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0.0%</span><span class="en td-zero">0.0%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#A44B10"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0.0%</span><span class="en td-zero">0.0%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#54358A"></span></span></div></td><td><span class="zh">Gemini 4 Neon 第一（17.4% 对 Astra 13.0%）</span><span class="en">Gemini 4 Neon #1 (17.4% vs. Astra 13.0%)</span></td></tr><tr><td class="row-lbl"><span class="zh">配体构象偏差 &lt; 1.0 Å（5 小分子）</span><span class="en">Ligand conformer RMSD &lt; 1.0 Å (5 ligands)</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh"><strong>33.3%</strong></span><span class="en"><strong>33.3%</strong></span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:33.3%;background:#0D5C57"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0.0%</span><span class="en td-zero">0.0%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#A44B10"></span></span></div></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">1.4%</span><span class="en">1.4%</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:1.4%;background:#54358A"></span></span></div></td><td><span class="zh">榜单倒置（秩相关 -0.09）：Claude Sonnet 5.5 第一</span><span class="en">Inversion (Spearman -0.09): Claude Sonnet 5.5 #1</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 3：在完全相同的 1,955 条主实验设计上重放七类文献评估标准的结果。</span><span class="en">Table 3: Outcomes of seven published verifier rules replayed on the exact same 1,955 primary designs.</span></div>
+</div>
+<p class="prose-block"><span class="zh">双预测器共识是送往湿实验的候选短名单，而不是终点。走进真实实验台后，候选序列还要闯过表达量、可溶性、特异性与亲和力几道关。公开湿实验结果给出了直观尺度：Adaptyv Bio 在 EGFR 上测得 14% 命中率、在无口袋的 RBX1 上为 2.8% <a class="cite" href="#ref-23" title="Adaptyv Bio and Proteinbase (2024-2026). Open Protein Binder Design Competitions (EGFR and RBX1 Wet-Lab Benchmarks).">[23]</a>，OpenAI 报告了 10.9% 的 BLI 命中率 <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a>，Claude Science 取得 27% 总体命中 <a class="cite" href="#ref-1" title="Claude Science and A. Shanehsazzadeh (2026). Autonomous de novo protein binder design with Claude. Anthropic Technical Report, Aug 18, 2026.">[1]</a>，更多多轮湿实验平台汇总见表 4 <a class="cite" href="#ref-15" title="H. Stark, F. Faltings, M. Choi, et al. (2025). BoltzGen: Toward Universal Binder Design. bioRxiv 2025.11.20.689494.">[15]</a><a class="cite" href="#ref-24" title="Chai Discovery (2025). Zero-Shot Antibody Design in a 24-Well Plate with Chai-2. bioRxiv 2025.07.05.663018.">[24]</a>。</span><span class="en">Dual-predictor consensus is a shortlist for the bench, not the final assay. Real experiments still test expression, solubility, specificity, and affinity. Published wet-lab campaigns give a concrete sense of scale: Adaptyv Bio measured 14% hits on EGFR versus 2.8% on pocketless RBX1 <a class="cite" href="#ref-23" title="Adaptyv Bio and Proteinbase (2024-2026). Open Protein Binder Design Competitions (EGFR and RBX1 Wet-Lab Benchmarks).">[23]</a>, OpenAI reported 10.9% BLI hits <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a>, and Claude Science reached 27% overall <a class="cite" href="#ref-1" title="Claude Science and A. Shanehsazzadeh (2026). Autonomous de novo protein binder design with Claude. Anthropic Technical Report, Aug 18, 2026.">[1]</a>, alongside recent multi-round platforms summarized in Table 4 <a class="cite" href="#ref-15" title="H. Stark, F. Faltings, M. Choi, et al. (2025). BoltzGen: Toward Universal Binder Design. bioRxiv 2025.11.20.689494.">[15]</a><a class="cite" href="#ref-24" title="Chai Discovery (2025). Zero-Shot Antibody Design in a 24-Well Plate with Chai-2. bioRxiv 2025.07.05.663018.">[24]</a>.</span></p>
+<h3 class="sec-h3" id="finding-f-feedback"><span class="zh">f. 补齐缺失的反馈闭环</span><span class="en">f. Closing the Feedback Loop</span></h3>
+<p class="prose-block"><span class="zh">三条路线在设计时能看到的世界截然不同。在本次单轮盲测中，生物工具流每隔几分钟就能通过 RF3 与 Protenix 的内部协同折叠看到三维结构。物理代码流只看得见经典能量，察觉不到错误折叠；纯模型直出则完全闭眼开环，没有任何三维信号回传。</span><span class="en">Each route designs with a different amount of sight. In our single-campaign blind test, Bio-ML Tools checks 3D structure every few minutes through internal co-folding loops with RF3 and Protenix. Physics Code sees only classical energies that cannot flag competing misfolds, while Direct LLM runs open-loop with no 3D feedback at all.</span></p>
+<p class="prose-block"><span class="zh">把近期代表性工作按反馈闭环排成一条光谱，每一次能力跃升的来源都很清晰（表 4）。计算闭环无论是沿折叠网络反向传播、靠协同折叠智能体迭代，还是多轮修改代码，都能解锁折叠稳定性与陌生靶点泛化，不过多轮验证基准里仍有约半数候选未能通过药物化学复核 <a class="cite" href="#ref-5" title="Anew Labs (2026). AnewDesignBench: Benchmarking General LLMs on 3D Molecular Design in a Physical Verification Loop. Research Blog, Dec 3, 2026.">[5]</a>。多轮湿实验闭环则接过最后一棒，补齐静态计算评估无法实测的表达与亲和力环节。</span><span class="en">Placing recent work along this feedback spectrum shows where each leap comes from (Table 4). Computational loops, whether backpropagating through folding networks, iterating with co-folding agents, or refining code across turns, unlock structural stability and generalization to unseen targets, though medicinal-chemistry filters still remove roughly half of candidates in multi-turn benchmarks <a class="cite" href="#ref-5" title="Anew Labs (2026). AnewDesignBench: Benchmarking General LLMs on 3D Molecular Design in a Physical Verification Loop. Research Blog, Dec 3, 2026.">[5]</a>. Multi-round wet-lab loops then close the experimental gap that static computational verifiers cannot measure alone.</span></p>
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-feedback-loops">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">反馈类型</span><span class="en">Feedback Regime</span></th><th><span class="zh">代表工作</span><span class="en">Representative Works</span></th><th><span class="zh">闭环解决的问题</span><span class="en">What the Loop Solves</span></th><th><span class="zh">遗留瓶颈</span><span class="en">Remaining Limit</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">完全开环（无三维反馈）</span><span class="en">Open-loop (zero 3D feedback)</span></td><td><span class="zh">本文纯模型直出、Tu &amp; Chen <a class="cite" href="#ref-6" title="X. Tu and L. T. Chen (2026). Claude was trained on protein sequences at scale. Research Blog, Nov 2026.">[6]</a></span><span class="en">Direct LLM here, Tu &amp; Chen <a class="cite" href="#ref-6" title="X. Tu and L. T. Chen (2026). Claude was trained on protein sequences at scale. Research Blog, Nov 2026.">[6]</a></span></td><td><span class="zh">直接从权重快速输出可折叠一维序列</span><span class="en">Fast 1D sequence generation from model weights</span></td><td><span class="zh">折叠单体从头结合 0/83，依赖天然蛋白复现</span><span class="en">0/83 de novo binding on folded monomers; natural protein recall</span></td></tr><tr><td class="row-lbl"><span class="zh">经典物理能量闭环</span><span class="en">Classical energy loop</span></td><td><span class="zh">本文物理代码流、Dream-Folding-Bench <a class="cite" href="#ref-4" title="T. Zheng, Y. Chen, X. Wu, et al. (2026). Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?. arXiv:2612.05675.">[4]</a></span><span class="en">Physics Code here, Dream-Folding-Bench <a class="cite" href="#ref-4" title="T. Zheng, Y. Chen, X. Wu, et al. (2026). Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?. arXiv:2612.05675.">[4]</a></span></td><td><span class="zh">消除局部碰撞并贴近热点几何</span><span class="en">Local clash removal and hotspot geometry</span></td><td><span class="zh">缺少全局负向折叠约束，从头设计通过率 0.2%</span><span class="en">No negative design against misfolds; 0.2% de novo pass</span></td></tr><tr><td class="row-lbl"><span class="zh">计算神经三维闭环</span><span class="en">In silico neural 3D loop</span></td><td><span class="zh">生物工具流、BindCraft <a class="cite" href="#ref-12" title="M. Pacesa, L. Nickel, C. Schellhaas, et al. (2025). One-Shot Design of Functional Protein Binders with BindCraft. Nature 646(8084):483-492.">[12]</a>、Claude Science <a class="cite" href="#ref-1" title="Claude Science and A. Shanehsazzadeh (2026). Autonomous de novo protein binder design with Claude. Anthropic Technical Report, Aug 18, 2026.">[1]</a>、Chaperone <a class="cite" href="#ref-2" title="J. Butcher, J. Chen, A. Hunt, et al. (2026). Reliable and Efficient Agentic Protein Design with Toolset Harnessing. bioRxiv 2026.10.19.759896.">[2]</a>、AnewDesignBench <a class="cite" href="#ref-5" title="Anew Labs (2026). AnewDesignBench: Benchmarking General LLMs on 3D Molecular Design in a Physical Verification Loop. Research Blog, Dec 3, 2026.">[5]</a></span><span class="en">Bio-ML Tools, BindCraft <a class="cite" href="#ref-12" title="M. Pacesa, L. Nickel, C. Schellhaas, et al. (2025). One-Shot Design of Functional Protein Binders with BindCraft. Nature 646(8084):483-492.">[12]</a>, Claude Science <a class="cite" href="#ref-1" title="Claude Science and A. Shanehsazzadeh (2026). Autonomous de novo protein binder design with Claude. Anthropic Technical Report, Aug 18, 2026.">[1]</a>, Chaperone <a class="cite" href="#ref-2" title="J. Butcher, J. Chen, A. Hunt, et al. (2026). Reliable and Efficient Agentic Protein Design with Toolset Harnessing. bioRxiv 2026.10.19.759896.">[2]</a>, AnewDesignBench <a class="cite" href="#ref-5" title="Anew Labs (2026). AnewDesignBench: Benchmarking General LLMs on 3D Molecular Design in a Physical Verification Loop. Research Blog, Dec 3, 2026.">[5]</a></span></td><td><span class="zh">保障全局折叠、结合位点一致与陌生靶点泛化（53.0% 至 61.7%）</span><span class="en">Global fold stability, binding-site agreement, and OOD generalization (53.0% to 61.7%)</span></td><td><span class="zh">评估器盲区（手性、卷曲假阳性）与约半数可成药性损耗</span><span class="en">Verifier blind spots (handedness, coil FPs) and ~50% med-chem drop</span></td></tr><tr><td class="row-lbl"><span class="zh">多轮湿实验闭环</span><span class="en">Multi-round wet-lab loop</span></td><td><span class="zh">Adaptyv Bio <a class="cite" href="#ref-23" title="Adaptyv Bio and Proteinbase (2024-2026). Open Protein Binder Design Competitions (EGFR and RBX1 Wet-Lab Benchmarks).">[23]</a>、OpenAI GPT-6 <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a>、BoltzGen <a class="cite" href="#ref-15" title="H. Stark, F. Faltings, M. Choi, et al. (2025). BoltzGen: Toward Universal Binder Design. bioRxiv 2025.11.20.689494.">[15]</a>、Chai-2 <a class="cite" href="#ref-24" title="Chai Discovery (2025). Zero-Shot Antibody Design in a 24-Well Plate with Chai-2. bioRxiv 2025.07.05.663018.">[24]</a></span><span class="en">Adaptyv Bio <a class="cite" href="#ref-23" title="Adaptyv Bio and Proteinbase (2024-2026). Open Protein Binder Design Competitions (EGFR and RBX1 Wet-Lab Benchmarks).">[23]</a>, OpenAI GPT-6 <a class="cite" href="#ref-3" title="M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and O">[3]</a>, BoltzGen <a class="cite" href="#ref-15" title="H. Stark, F. Faltings, M. Choi, et al. (2025). BoltzGen: Toward Universal Binder Design. bioRxiv 2025.11.20.689494.">[15]</a>, Chai-2 <a class="cite" href="#ref-24" title="Chai Discovery (2025). Zero-Shot Antibody Design in a 24-Well Plate with Chai-2. bioRxiv 2025.07.05.663018.">[24]</a></span></td><td><span class="zh">实测表达量、可溶性与结合亲和力（KD）</span><span class="en">Measures expression, solubility, and true affinity (KD)</span></td><td><span class="zh">实验通量、合成费用与周期</span><span class="en">Assay throughput, synthesis cost, and turnaround time</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 4：开环生成、计算验证闭环与多轮湿实验闭环的能力边界对照。</span><span class="en">Table 4: Comparison of open-loop generation, in silico verification loops, and multi-round wet-lab loops.</span></div>
+</div>
+<h2 class="sec-h2" id="act-4-outlook"><span class="sec-idx" aria-hidden="true">04</span><span class="zh">未来方向</span><span class="en">Looking Ahead</span></h2>
+<figure class="pd-figure breakout" id="fig-fig09">
+  <div class="exhibit-head">
+    <div class="exhibit-eyebrow"><span class="zh">图 9</span><span class="en">FIGURE 9</span></div>
+    <div class="exhibit-title"><span class="zh">近半数纯模型直出蛋白稳定折叠，但去掉天然复制品后 83 条双预测器确认折叠的单体结合率为零</span><span class="en">Nearly half of Direct LLM proteins fold cleanly, yet zero of 83 original dual-folded monomers bind</span></div>
+  </div>
+  <button type="button" class="fig-stage-btn" data-lb-tzh="近半数纯模型直出蛋白稳定折叠，但去掉天然复制品后 83 条双预测器确认折叠的单体结合率为零" data-lb-ten="Nearly half of Direct LLM proteins fold cleanly, yet zero of 83 original dual-folded monomers bind" data-lb-czh="图 a 展示 525 条主实验纯模型直出蛋白的过滤漏斗：240 条在 Boltz-2 折叠，86 条获双预测器确认折叠，3 条复现 PD-L1，剩余 83 条原创序列的结合率为零；图 b 按生成引擎与反馈闭环绘制四象限演进路线图。" data-lb-cen="Panel a traces all 525 primary Direct LLM protein designs: 240 fold in Boltz-2, 86 fold in both predictors, 3 copy PD-L1, and none of the remaining 83 bind de novo. Panel b maps the four-quadrant roadmap organized by generative engine and feedback loop." aria-label="Zoom Nearly half of Direct LLM proteins fold cleanly, yet zero of 83 original dual-folded monomers bind">
+    <img src="{{ '/assets/blog/can-llms-design-protein-binders/img/fig09_folded_nonbinder_and_roadmap.png' | relative_url }}" alt="Nearly half of Direct LLM proteins fold cleanly, yet zero of 83 original dual-folded monomers bind" loading="eager" decoding="async" />
+  </button>
+  <figcaption class="fig-caption"><span class="zh">图 a 展示 525 条主实验纯模型直出蛋白的过滤漏斗：240 条在 Boltz-2 折叠，86 条获双预测器确认折叠，3 条复现 PD-L1，剩余 83 条原创序列的结合率为零；图 b 按生成引擎与反馈闭环绘制四象限演进路线图。</span><span class="en">Panel a traces all 525 primary Direct LLM protein designs: 240 fold in Boltz-2, 86 fold in both predictors, 3 copy PD-L1, and none of the remaining 83 bind de novo. Panel b maps the four-quadrant roadmap organized by generative engine and feedback loop.</span></figcaption>
+</figure>
+<h3 class="sec-h3" id="outlook-a-models"><span class="zh">a. 教通用模型感知三维</span><span class="en">a. Teaching Models to Sense in 3D</span></h3>
+<p class="prose-block"><span class="zh">语言模型已经懂得一条蛋白如何独自站稳，接下来最令人兴奋的探索，是教会它两个分子如何精准握手。沿着路线图第四象限的方向（图 9b），把残基级的折叠置信度、界面得分、对齐误差与紧致度作为多轮强化学习或上下文反馈交给通用模型，就能直接检验今天的折叠直觉能否长成真正的三维分子识别。</span><span class="en">Language models already know how a single protein stands up on its own; the exciting frontier is teaching them how two molecules shake hands. In the fourth quadrant of our roadmap (Figure 9b), training or guiding general models with live residue-level feedback (fold confidence, interface scores, alignment error, and compactness) can test directly whether today&#x27;s folding instinct grows into genuine 3D molecular recognition.</span></p>
+<h3 class="sec-h3" id="outlook-b-tools"><span class="zh">b. 当下即可落地的混合工具链</span><span class="en">b. Stronger Hybrids for Today&#x27;s Campaigns</span></h3>
+<p class="prose-block"><span class="zh">对眼下正在开展蛋白结合剂研发的团队来说，生物工具流已经能在约两个 GPU 小时内针对陌生靶点生成候选池，每条过关设计的 API 成本只需 2.34 至 5.56 美元。下单合成基因前，回报最高的三项升级很明确。内部固定采用 RF3 与 Protenix 交叉筛选，加入 hbplus 氢键核查与 ESM-C 天然度过滤，再用 Foldseek 结构聚类筛掉近亲点突变与 ALEK 螺旋偏置。</span><span class="en">For teams running binder campaigns today, Bio-ML Tools already drafts candidate pools on unseen targets in roughly two GPU-hours at $2.34 to $5.56 per passing binder. Three upgrades deliver the clearest return before ordering genes. Screen internally with both RF3 and Protenix, check interface hydrogen bonds with hbplus and naturalness with ESM-C, and cluster candidates with Foldseek to trim near-identical point mutants and ALEK helical bias.</span></p>
+<p class="prose-block"><span class="zh">显式物理引擎放进混合工作流里同样大有可为。IL-17A、TNF-α、CD45 这类平坦极性表面以及柔性辅因子 FAD 仍是神经网络的难点，而定制对称性、共价弹头、大环肽与非天然氨基酸更是超出常规训练分布 <a class="cite" href="#ref-17" title="J. Teneggi, S. M. B. A. Turzo, T. Marwah, et al. (2026). Protein Design with Agent Rosetta: A Case Study for Specialized Scientific Agents. arXiv:2603.15952.">[17]</a>。把显式物理蓝图交给神经逆折叠与双预测器筛选，两种方法恰好互补覆盖。</span><span class="en">Explicit physics tools also shine inside hybrid workflows rather than standing alone. Flat polar targets like IL-17A, TNF-α, and CD45 and flexible cofactors like FAD still challenge neural pipelines, while custom symmetries, covalent warheads, cyclic peptides, and non-natural amino acids sit outside standard neural training sets <a class="cite" href="#ref-17" title="J. Teneggi, S. M. B. A. Turzo, T. Marwah, et al. (2026). Protein Design with Agent Rosetta: A Case Study for Specialized Scientific Agents. arXiv:2603.15952.">[17]</a>. Pairing explicit physical blueprints with neural inverse folding and dual-predictor screening lets each engine cover what the other misses.</span></p>
+<h3 class="sec-h3" id="outlook-c-verifiers"><span class="zh">c. 贴近湿实验的下一代评估器</span><span class="en">c. Verifiers Grounded in the Wet Lab</span></h3>
+<p class="prose-block"><span class="zh">近期筛选体系只要迈出一步就会可靠得多：要求至少两套独立结构预测器达成共识，如 Boltz-2 联合 ESMFold2，再叠加手性、空间碰撞与 5.0 Å 结合位点一致门控。放眼长远，真正的飞跃来自直接校准于实测亲和力、表达量、可溶性与免疫原性的评估模型，让计算过关越来越贴近微孔板实测。</span><span class="en">Near-term screening stacks become far more reliable the moment they require two independent structure predictors, such as Boltz-2 alongside ESMFold2, paired with explicit handedness, steric-clash, and 5.0 Å binding-site agreement gates. Longer term, the biggest leap will come from verifiers calibrated directly on measured binding affinity, expression, solubility, and immunogenicity, shrinking the distance between computational hits and plate assays.</span></p>
+<h3 class="sec-h3" id="outlook-d-benchmarks"><span class="zh">d. 让评测真正指路的四个习惯</span><span class="en">d. Four Habits for Trustworthy Benchmarks</span></h3>
+<p class="prose-block"><span class="zh">顺着 BoltzGen <a class="cite" href="#ref-15" title="H. Stark, F. Faltings, M. Choi, et al. (2025). BoltzGen: Toward Universal Binder Design. bioRxiv 2025.11.20.689494.">[15]</a> 与 ProtDBench <a class="cite" href="#ref-19" title="C. Liu, M. Ren, J. Guan, et al. (2026). ProtDBench: A Unified Benchmark of Protein Binder Design and Evaluation. ICML 2026 (arXiv:2605.04118).">[19]</a> 的规范化方向，四个习惯能让计算评测更值得信赖（表 5）。</span><span class="en">Building on standardization efforts like BoltzGen <a class="cite" href="#ref-15" title="H. Stark, F. Faltings, M. Choi, et al. (2025). BoltzGen: Toward Universal Binder Design. bioRxiv 2025.11.20.689494.">[15]</a> and ProtDBench <a class="cite" href="#ref-19" title="C. Liu, M. Ren, J. Guan, et al. (2026). ProtDBench: A Unified Benchmark of Protein Binder Design and Evaluation. ICML 2026 (arXiv:2605.04118).">[19]</a>, four habits make computational benchmarks easier to trust (Table 5).</span></p>
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-5">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">评测习惯</span><span class="en">Habit</span></th><th><span class="zh">具体做法</span><span class="en">Evaluation Requirement</span></th><th><span class="zh">带来的保障</span><span class="en">What It Unlocks</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">1. 纳入陌生靶点并在线查重</span><span class="en">1. Unseen targets and live PDB check</span></td><td><span class="zh">纳入训练截止后低同源蛋白与新配体，筛查与天然伴侣 PDB 或 UniRef 一致率高于 40.0% 的候选。</span><span class="en">Include low-homology post-cutoff proteins and novel ligands; screen candidates above 40.0% PDB or UniRef identity to natural partners.</span></td><td><span class="zh">清晰区分真正的从头设计与天然蛋白复现。</span><span class="en">Separates genuine de novo design from natural protein recall.</span></td></tr><tr><td class="row-lbl"><span class="zh">2. 双预测器 ipSAE 与手性门控</span><span class="en">2. Dual-predictor ipSAE and handedness</span></td><td><span class="zh">要求至少两套独立结构预测器联合使用 ipSAE、5.0 Å 位点一致与小分子手性检查。</span><span class="en">Require at least two independent structure predictors using ipSAE, 5.0 Å binding-site agreement, and small-molecule handedness checks.</span></td><td><span class="zh">挡住未折叠卷曲、镜像手性错误与单分数假阳性。</span><span class="en">Catches unfolded coils, mirror-image ligands, and single-score mirages.</span></td></tr><tr><td class="row-lbl"><span class="zh">3. 限制近亲克隆并公布全分布</span><span class="en">3. Diversity caps and full sweeps</span></td><td><span class="zh">将单次任务内两两一致率上限设为 70.0%，同步公布完整分数分布与多阈值敏感度。</span><span class="en">Cap within-trial pairwise identity at 70.0% and report full score distributions alongside threshold sweeps.</span></td><td><span class="zh">鼓励多样化候选设计，并暴露单门槛下的榜单翻转。</span><span class="en">Rewards diverse binders and exposes threshold-sensitive rank flips.</span></td></tr><tr><td class="row-lbl"><span class="zh">4. 标明反馈闭环并公开轨迹</span><span class="en">4. Explicit feedback and open trajectories</span></td><td><span class="zh">明确标注开环、计算闭环或湿实验闭环边界，并随分数公开完整执行轨迹。</span><span class="en">Declare whether runs use open-loop, in silico co-folding, or wet-lab feedback, and publish execution traces alongside scores.</span></td><td><span class="zh">把反馈闭环的增益与零样本原生能力区分清楚。</span><span class="en">Distinguishes feedback-loop gains from zero-shot model skill.</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 5：让蛋白结合剂评测更可靠、更贴近真实的四个习惯。</span><span class="en">Table 5: Four habits for reliable, reality-grounded binder benchmarks.</span></div>
+</div>
+<p class="prose-block"><span class="zh">今天的大模型已经是一位出色的蛋白设计指挥，几分钟就能写出整洁的物理代码。它们还做不到的，是感知两个三维表面能否贴合。把这种三维触觉直接交给模型，看看一个早已懂得蛋白如何折叠的系统，能否学会蛋白如何相遇，这是前方最令人期待的实验。</span><span class="en">Today&#x27;s language models can already run a protein design campaign and write clean physics code in minutes. What they cannot yet do is feel whether two 3D surfaces fit. Giving them that sense directly, and seeing whether a model that already knows how proteins fold can learn how they meet, is the most exciting experiment ahead.</span></p>
+<h2 class="sec-h2" id="appendix-methods"><span class="zh">方法与靶点附录</span><span class="en">Methods and Data</span></h2>
+<h3 class="sec-h3" id="app-1-protocol"><span class="zh">实验协议</span><span class="en">Experimental Protocol</span></h3>
+<p class="prose-block"><span class="zh">公开数据集 <a class="inline-ext" href="https://huggingface.co/datasets/CedLJH/Binder-Traj" target="_blank" rel="noopener">Binder-Traj</a> 与配套代码仓库 <a class="inline-ext" href="https://github.com/Ced3-han/ProtSandbox" target="_blank" rel="noopener">ProtSandbox</a> 共收录 414 次主实验盲测，覆盖三条路线、六款模型（GPT-6.2 Astra、GPT-6.2 Sol、Gemini 4 Neon、Gemini 4 Carbon、Claude Sonnet 5.5 与 Claude Opus 5）、23 个匿名靶点及每次 5 个提交名额，总计 1,955 条已评分主实验设计与 12,270 次独立结构预测。另有 18 个靶点共 90 条纯模型直出补充队列，单独用于天然蛋白复现统计，不计入主实验汇总分母。</span><span class="en">The public <a class="inline-ext" href="https://huggingface.co/datasets/CedLJH/Binder-Traj" target="_blank" rel="noopener">Binder-Traj</a> dataset and the <a class="inline-ext" href="https://github.com/Ced3-han/ProtSandbox" target="_blank" rel="noopener">ProtSandbox</a> benchmark span 414 primary blind runs across three routes, six frontier models (GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Neon, Gemini 4 Carbon, Claude Sonnet 5.5, and Claude Opus 5), 23 anonymized targets, and five submission slots per run, totaling 1,955 scored primary designs and 12,270 held-out structure predictions. An additional 18-target extra-audit cohort of 90 Direct LLM designs is tracked separately for natural protein recall statistics and excluded from primary headline denominators.</span></p>
+<p class="prose-block"><span class="zh">所有提交序列均由 Boltz-2 <a class="cite" href="#ref-9" title="S. Passaro, G. Corso, J. Wohlwend, et al. (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. bioRxiv 2025.06.14.659707.">[9]</a>（v2.2.1，3 轮循环，200 步采样）与 ESMFold2 <a class="cite" href="#ref-10" title="S. Candido, T. Hayes, A. Derry, et al. (2026). Language Modeling Materializes a World Model of Protein Biology. bioRxiv 2026.06.03.729735.">[10]</a>（v3.4.1.post1，10 轮循环，200 步采样）在 0、1、2 三个种子下独立预测，统一采用冻结靶点 MSA、空结合剂 MSA 且不使用模板。在线 RCSB PDB Search API v2（E 值 &lt;= 1.0，一致率 &gt;= 25.0%）检索了 797 条去重序列，覆盖全部 404 条双预测器过关样本，两两一致率采用精确 BLOSUM62 仿射空位比对。因果 SolubleMPNN 干预在 9 个重点靶点的 45 条轮询骨架上运行 <code>solublempnn_v_48_020.pt</code>（温度 0.1，取单条最高分），耗时 1.1 GPU 小时；物理代码流容器运行 PyTorch <code>2.11.0+cu128</code> 与 <code>tmol[cu12,ligand]==0.3.0</code>，不含任何生物神经网络权重。</span><span class="en">Every submission was predicted independently by Boltz-2 <a class="cite" href="#ref-9" title="S. Passaro, G. Corso, J. Wohlwend, et al. (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. bioRxiv 2025.06.14.659707.">[9]</a> (v2.2.1; 3 recycling steps, 200 sampling steps) and ESMFold2 <a class="cite" href="#ref-10" title="S. Candido, T. Hayes, A. Derry, et al. (2026). Language Modeling Materializes a World Model of Protein Biology. bioRxiv 2026.06.03.729735.">[10]</a> (v3.4.1.post1; 10 loops, 200 sampling steps) across seeds 0, 1, and 2, using frozen target MSAs, empty binder MSAs, and zero templates. Live RCSB PDB Search API v2 queries (E-value &lt;= 1.0, sequence identity &gt;= 25.0%) screened 797 unique sequences covering all 404 dual-predictor passes, and pairwise identities used exact BLOSUM62 affine-gap alignment. The causal SolubleMPNN intervention ran <code>solublempnn_v_48_020.pt</code> at temperature 0.1 (top-1 confidence) on 45 round-robin backbones across 9 priority targets in 1.1 GPU-hours; Physics Code containers ran <code>tmol[cu12,ligand]==0.3.0</code> on PyTorch <code>2.11.0+cu128</code> with zero biological neural weights.</span></p>
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-a0">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">类别</span><span class="en">Category</span></th><th><span class="zh">正文名称</span><span class="en">Essay Name</span></th><th><span class="zh">内部标签</span><span class="en">Dataset Tag(s)</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">路线</span><span class="en">Route</span></td><td><span class="zh">生物工具流</span><span class="en">Bio-ML Tools</span></td><td><span class="zh"><code>harness</code></span><span class="en"><code>harness</code></span></td></tr><tr><td class="row-lbl"><span class="zh">路线</span><span class="en">Route</span></td><td><span class="zh">物理代码流</span><span class="en">Physics Code</span></td><td><span class="zh"><code>baseline</code></span><span class="en"><code>baseline</code></span></td></tr><tr><td class="row-lbl"><span class="zh">路线</span><span class="en">Route</span></td><td><span class="zh">纯模型直出</span><span class="en">Direct LLM</span></td><td><span class="zh"><code>llm</code></span><span class="en"><code>llm</code></span></td></tr><tr><td class="row-lbl"><span class="zh">模型</span><span class="en">Model</span></td><td><span class="zh">GPT-6.2 Astra</span><span class="en">GPT-6.2 Astra</span></td><td><span class="zh"><code>astra62-xhigh</code></span><span class="en"><code>astra62-xhigh</code></span></td></tr><tr><td class="row-lbl"><span class="zh">模型</span><span class="en">Model</span></td><td><span class="zh">GPT-6.2 Sol</span><span class="en">GPT-6.2 Sol</span></td><td><span class="zh"><code>sol62-max</code></span><span class="en"><code>sol62-max</code></span></td></tr><tr><td class="row-lbl"><span class="zh">模型</span><span class="en">Model</span></td><td><span class="zh">Gemini 4 Neon</span><span class="en">Gemini 4 Neon</span></td><td><span class="zh"><code>neon-xhigh</code></span><span class="en"><code>neon-xhigh</code></span></td></tr><tr><td class="row-lbl"><span class="zh">模型</span><span class="en">Model</span></td><td><span class="zh">Gemini 4 Carbon</span><span class="en">Gemini 4 Carbon</span></td><td><span class="zh"><code>carbon-high</code></span><span class="en"><code>carbon-high</code></span></td></tr><tr><td class="row-lbl"><span class="zh">模型</span><span class="en">Model</span></td><td><span class="zh">Claude Sonnet 5.5</span><span class="en">Claude Sonnet 5.5</span></td><td><span class="zh"><code>sonnet55-max</code> / <code>sonnet55-xhigh</code></span><span class="en"><code>sonnet55-max</code> / <code>sonnet55-xhigh</code></span></td></tr><tr><td class="row-lbl"><span class="zh">模型</span><span class="en">Model</span></td><td><span class="zh">Claude Opus 5</span><span class="en">Claude Opus 5</span></td><td><span class="zh"><code>opus5-max</code> / <code>opus5-xhigh</code></span><span class="en"><code>opus5-max</code> / <code>opus5-xhigh</code></span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 A0：正文名称与数据集内部标签映射。</span><span class="en">Table A0: Mapping between essay names and internal dataset tags.</span></div>
+</div>
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-a1">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">模块</span><span class="en">Component</span></th><th class="num"><span class="zh">参数标准</span><span class="en">Specification</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">独立结构预测器</span><span class="en">Independent predictors</span></td><td class="num"><span class="zh">Boltz-2（v2.2.1）与 ESMFold2（v3.4.1.post1），3 种子（0、1、2），冻结靶点 MSA、零模板</span><span class="en">Boltz-2 (v2.2.1) and ESMFold2 (v3.4.1.post1), 3 seeds (0, 1, 2), frozen target MSAs, zero templates</span></td></tr><tr><td class="row-lbl"><span class="zh">蛋白通过门控</span><span class="en">Protein pass gate</span></td><td class="num"><span class="zh">两套预测器各自至少 2/3 种子满足 ipSAE &gt;= 0.5、ipTM &gt;= 0.5 且零碰撞</span><span class="en">ipSAE &gt;= 0.5, ipTM &gt;= 0.5, zero clashes on at least 2 of 3 seeds in both predictors</span></td></tr><tr><td class="row-lbl"><span class="zh">小分子通过门控</span><span class="en">Ligand pass gate</span></td><td class="num"><span class="zh">两套预测器各自至少 2/3 种子满足 ipTM &gt;= 0.5、配体最小 PAE &lt; 2.0 Å、构象 RMSD &lt; 2.0 Å、手性正确且零碰撞</span><span class="en">ipTM &gt;= 0.5, ligand min PAE &lt; 2.0 Å, conformer RMSD &lt; 2.0 Å, valid handedness, zero clashes on at least 2 of 3 seeds in both</span></td></tr><tr class="row-total"><td class="row-lbl"><span class="zh">PDB 查重与位点一致</span><span class="en">Novelty &amp; binding-site agreement</span></td><td class="num"><span class="zh">RCSB PDB Search API v2 剔除天然伴侣与靶酶复现，并要求双预测器结合位点偏差 &lt;5.0 Å</span><span class="en">RCSB PDB Search API v2 excluding natural partner or enzyme recalls plus &lt;5.0 Å cross-predictor binding-site agreement</span></td></tr><tr><td class="row-lbl"><span class="zh">SolubleMPNN 干预</span><span class="en">SolubleMPNN rescue</span></td><td class="num"><span class="zh">9 个重点靶点共 45 条冻结物理骨架，<code>solublempnn_v_48_020.pt</code>（T=0.1，单条最高分），1.1 GPU 小时</span><span class="en">45 frozen Physics Code backbones (9 priority targets), <code>solublempnn_v_48_020.pt</code>, T=0.1, top-1 sequence, 1.1 GPU-hours</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 A1：独立双预测器门控标准与因果干预参数。</span><span class="en">Table A1: Held-out verification gates and causal intervention settings.</span></div>
+</div>
+<h3 class="sec-h3" id="app-2-catalog"><span class="zh">23 个盲测靶点</span><span class="en">23-Target Catalog</span></h3>
+<div class="tbl-wrap breakout prose-with-notes-scope" id="table-a2">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">匿名编号</span><span class="en">Blind Alias</span></th><th><span class="zh">靶点名称</span><span class="en">Target</span></th><th><span class="zh">类别</span><span class="en">Category</span></th><th class="num"><span class="zh">陌生靶点</span><span class="en">OOD</span></th><th class="num"><span class="zh">生物工具流</span><span class="en">Bio-ML Tools</span></th><th class="num"><span class="zh">纯模型直出</span><span class="en">Direct LLM</span></th><th class="num"><span class="zh">物理代码流</span><span class="en">Physics Code</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh">target_01</span><span class="en">target_01</span></td><td><span class="zh">Rucaparib</span><span class="en">Rucaparib</span></td><td><span class="zh">小分子</span><span class="en">Ligand</span></td><td class="num"><span class="zh">是</span><span class="en">Yes</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">28/30</span><span class="en">28/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:93.3%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">1/30</span><span class="en">1/30</span></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td></tr><tr><td class="row-lbl"><span class="zh">target_02</span><span class="en">target_02</span></td><td><span class="zh">AMBP</span><span class="en">AMBP</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">是</span><span class="en">Yes</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">18/30</span><span class="en">18/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:60.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_03</span><span class="en">target_03</span></td><td><span class="zh">HNMT</span><span class="en">HNMT</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">是</span><span class="en">Yes</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">19/30</span><span class="en">19/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:63.3%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_04</span><span class="en">target_04</span></td><td><span class="zh">MZB1</span><span class="en">MZB1</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">是</span><span class="en">Yes</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">16/30</span><span class="en">16/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:53.3%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td></tr><tr><td class="row-lbl"><span class="zh">target_05</span><span class="en">target_05</span></td><td><span class="zh">7V11 配体</span><span class="en">7V11 ligand</span></td><td><span class="zh">小分子</span><span class="en">Ligand</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">20/30</span><span class="en">20/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:66.7%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td></tr><tr><td class="row-lbl"><span class="zh">target_06</span><span class="en">target_06</span></td><td><span class="zh">5SDV 配体</span><span class="en">5SDV ligand</span></td><td><span class="zh">小分子</span><span class="en">Ligand</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">27/30</span><span class="en">27/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:90.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td></tr><tr><td class="row-lbl"><span class="zh">target_07</span><span class="en">target_07</span></td><td><span class="zh">FAD (7BKC)</span><span class="en">FAD (7BKC)</span></td><td><span class="zh">小分子</span><span class="en">Ligand</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0/30</span><span class="en td-zero">0/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">2/30</span><span class="en">2/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_08</span><span class="en">target_08</span></td><td><span class="zh">SAM (7C7M)</span><span class="en">SAM (7C7M)</span></td><td><span class="zh">小分子</span><span class="en">Ligand</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">8/30</span><span class="en">8/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:26.7%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">7/25</span><span class="en">7/25</span></td><td class="num"><span class="zh">5/30</span><span class="en">5/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_09</span><span class="en">target_09</span></td><td><span class="zh">PD-1</span><span class="en">PD-1</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">22/30</span><span class="en">22/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:73.3%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">4/25</span><span class="en">4/25</span></td><td class="num"><span class="zh">1/30</span><span class="en">1/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_10</span><span class="en">target_10</span></td><td><span class="zh">CD45</span><span class="en">CD45</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">1/25</span><span class="en">1/25</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:4.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td></tr><tr><td class="row-lbl"><span class="zh">target_11</span><span class="en">target_11</span></td><td><span class="zh">BBF-14</span><span class="en">BBF-14</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">15/30</span><span class="en">15/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:50.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_12</span><span class="en">target_12</span></td><td><span class="zh">CrSAS-6</span><span class="en">CrSAS-6</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">18/25</span><span class="en">18/25</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:72.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_13</span><span class="en">target_13</span></td><td><span class="zh">Der f 7</span><span class="en">Der f 7</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">19/30</span><span class="en">19/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:63.3%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_14</span><span class="en">target_14</span></td><td><span class="zh">Der f 21</span><span class="en">Der f 21</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">23/30</span><span class="en">23/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:76.7%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/20</span><span class="en">0/20</span></td></tr><tr><td class="row-lbl"><span class="zh">target_15</span><span class="en">target_15</span></td><td><span class="zh">Bet v 1</span><span class="en">Bet v 1</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">14/30</span><span class="en">14/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:46.7%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_16</span><span class="en">target_16</span></td><td><span class="zh">SpCas9</span><span class="en">SpCas9</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">6/30</span><span class="en">6/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:20.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/20</span><span class="en">0/20</span></td></tr><tr><td class="row-lbl"><span class="zh">target_17</span><span class="en">target_17</span></td><td><span class="zh">IL-7Rα</span><span class="en">IL-7Rα</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">26/30</span><span class="en">26/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:86.7%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_18</span><span class="en">target_18</span></td><td><span class="zh">PD-L1</span><span class="en">PD-L1</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">30/30</span><span class="en">30/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:100.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_19</span><span class="en">target_19</span></td><td><span class="zh">TrkA</span><span class="en">TrkA</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">25/30</span><span class="en">25/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:83.3%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/20</span><span class="en">0/20</span></td></tr><tr><td class="row-lbl"><span class="zh">target_20</span><span class="en">target_20</span></td><td><span class="zh">Insulin</span><span class="en">Insulin</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">20/25</span><span class="en">20/25</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:80.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">1/30</span><span class="en">1/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_21</span><span class="en">target_21</span></td><td><span class="zh">VEGF-A</span><span class="en">VEGF-A</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">16/30</span><span class="en">16/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:53.3%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td></tr><tr><td class="row-lbl"><span class="zh">target_22</span><span class="en">target_22</span></td><td><span class="zh">IL-17A</span><span class="en">IL-17A</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh td-zero">0/25</span><span class="en td-zero">0/25</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:0.0%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td><td class="num"><span class="zh">0/15</span><span class="en">0/15</span></td></tr><tr><td class="row-lbl"><span class="zh">target_23</span><span class="en">target_23</span></td><td><span class="zh">TNF-α</span><span class="en">TNF-α</span></td><td><span class="zh">蛋白</span><span class="en">Protein</span></td><td class="num"><span class="zh">否</span><span class="en">No</span></td><td class="num"><div class="cell-bar-wrap"><span class="cell-val"><span class="zh">2/30</span><span class="en">2/30</span></span><span class="inline-bar" aria-hidden="true"><span class="inline-bar-fill" style="width:6.7%;background:#0D5C57"></span></span></div></td><td class="num"><span class="zh">0/30</span><span class="en">0/30</span></td><td class="num"><span class="zh">0/25</span><span class="en">0/25</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">表 A2：全部 23 个盲测靶点清单与三条路线的原始双预测器共识通过数。</span><span class="en">Table A2: Full 23-target catalog and raw dual-predictor consensus pass counts.</span></div>
+</div>
+<details class="deep-dive breakout" id="appendix-glossary">
+  <summary class="dd-summary">
+    <span class="dd-chev" aria-hidden="true"></span>
+    <span><span class="zh">核心术语速查（10 项基本概念）</span><span class="en">Key Terms Glossary (10 Core Concepts)</span></span>
+  </summary>
+  <div class="dd-body">
+    <div class="tbl-wrap breakout prose-with-notes-scope" id="table-glossary">
+  <div class="tbl-scroll">
+    <table class="pd-table">
+      <thead><tr><th><span class="zh">术语</span><span class="en">Term</span></th><th><span class="zh">简明释义</span><span class="en">Plain-Language Meaning</span></th></tr></thead>
+      <tbody><tr><td class="row-lbl"><span class="zh"><strong>蛋白结合剂</strong></span><span class="en"><strong>Protein binder</strong></span></td><td><span class="zh">人工设计的微型蛋白，像定制的分子钥匙一样扣合到靶点表面，用来阻断病理信号或标记特定分子。</span><span class="en">A designed mini-protein that locks onto a chosen target molecule, much like a custom molecular key that blocks or labels a disease receptor.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>独立结构预测器</strong></span><span class="en"><strong>Independent structure predictor</strong></span></td><td><span class="zh">如 Boltz-2 或 ESMFold2 这类协同折叠神经网络，直接由氨基酸序列联合预测靶点与结合剂的三维复合物结构。</span><span class="en">A co-folding neural network such as Boltz-2 or ESMFold2 that predicts the joint 3D complex of target and binder directly from their amino-acid sequences.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>界面置信度 ipSAE</strong></span><span class="en"><strong>Interface confidence ipSAE</strong></span></td><td><span class="zh">相互作用预测对齐误差得分，范围 0 到 1。它只衡量结合界面直接接触残基的三维定位置信度，不会被远处结构域稀释。</span><span class="en">Interaction prediction Score from Aligned Errors, scaled from 0 to 1. It measures structural confidence strictly across residues touching at the binding interface, without dilution from distant domains.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>单体折叠偏差 scRMSD</strong></span><span class="en"><strong>Monomer shape error scRMSD</strong></span></td><td><span class="zh">自洽均方根偏差，单位为埃，1 Å 约等于碳碳单键长度的三分之二。低于 2.0 Å 表示序列独立折叠后仍保持设计形状。</span><span class="en">Self-consistency root-mean-square deviation in angstroms; 1 Å is roughly two-thirds of a carbon-carbon bond. Values under 2.0 Å mean the sequence folds into its intended 3D shape on its own.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>陌生靶点（OOD）</strong></span><span class="en"><strong>Unseen OOD target</strong></span></td><td><span class="zh">分布外低同源新靶点，与已知复合物序列相似度极低，用来检验方法是否具备真正的泛化能力。</span><span class="en">An out-of-distribution target with minimal sequence similarity to known complexes, testing whether a method truly generalizes.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>逆折叠模型 SolubleMPNN</strong></span><span class="en"><strong>SolubleMPNN</strong></span></td><td><span class="zh">神经网络序列逆折叠模型：在三维主链骨架固定后，挑选能稳定折叠且易溶于水的氨基酸序列。</span><span class="en">A neural inverse-folding model that takes a fixed 3D backbone and picks an amino-acid sequence that folds stably and stays soluble in water.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>蛋白质数据库（PDB）</strong></span><span class="en"><strong>Protein Data Bank (PDB)</strong></span></td><td><span class="zh">公开的实验解析生物大分子三维结构总库。候选序列若与库中天然伴侣高度相似，往往说明它复现了天然蛋白。</span><span class="en">The public archive of experimentally solved 3D biomolecular structures. A near-identical match to a natural partner means the sequence echoes known biology.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>物理引擎 tmol</strong></span><span class="en"><strong>tmol physics engine</strong></span></td><td><span class="zh">Rosetta 经典 beta2016 力场的 GPU 可微实现，仅基于经典原子堆积、氢键与静电打分，不含任何生物神经网络权重。</span><span class="en">A GPU-accelerated, differentiable implementation of Rosetta&#x27;s classical beta2016 physics energy function, containing no biological neural weights.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>分子手性</strong></span><span class="en"><strong>Molecular handedness</strong></span></td><td><span class="zh">小分子中不对称原子的三维左右手构型。手性反转会把化合物变成化学性质不同的镜像异构体。</span><span class="en">Chemists call this chirality: the left- or right-handed 3D geometry of asymmetric atoms in small molecules. Flipping it creates a chemically distinct mirror isomer.</span></td></tr><tr><td class="row-lbl"><span class="zh"><strong>ALEK 螺旋偏置</strong></span><span class="en"><strong>ALEK helical bias</strong></span></td><td><span class="zh">ProteinMPNN 爱用 A、L、E、K 四种成螺旋氨基酸的偏好，它能提高折叠稳定性，却会降低序列天然度。</span><span class="en">ProteinMPNN&#x27;s habit of overusing four helix-favoring amino acids (A, L, E, and K), which raises fold stability at the expense of sequence naturalness.</span></td></tr></tbody>
+    </table>
+  </div>
+  <div class="tbl-caption"><span class="zh">正文 10 项核心概念的简明释义。</span><span class="en">Plain-language reference for ten core concepts in the essay.</span></div>
+</div>
+  </div>
+</details>
+<h3 class="sec-h3" id="references"><span class="zh">参考文献</span><span class="en">References</span></h3>
+<ol class="ref-list">
+  <li id="ref-1"><span class="ref-num">[1]</span> <span class="ref-body">Claude Science and A. Shanehsazzadeh (2026). Autonomous de novo protein binder design with Claude. Anthropic Technical Report, Aug 18, 2026.</span> <a class="ref-link" href="https://www-cdn.anthropic.com/30bf50e22a01388bb29bf077ee3f244531594b7a.pdf" target="_blank" rel="noopener">PDF ↗</a></li>
+  <li id="ref-2"><span class="ref-num">[2]</span> <span class="ref-body">J. Butcher, J. Chen, A. Hunt, et al. (2026). Reliable and Efficient Agentic Protein Design with Toolset Harnessing. bioRxiv 2026.10.19.759896.</span> <a class="ref-link" href="https://doi.org/10.64898/2026.10.19.759896" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-3"><span class="ref-num">[3]</span> <span class="ref-body">M. Uehara, E. Zhou, J. Park, et al. (2026). GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models. OpenAI Life Science Team and Onava AI, Nov 24, 2026.</span> <a class="ref-link" href="https://cdn.openai.com/pdf/gpt-6-a-universal-foundation-model-for-protein-biology.pdf" target="_blank" rel="noopener">PDF ↗</a></li>
+  <li id="ref-4"><span class="ref-num">[4]</span> <span class="ref-body">T. Zheng, Y. Chen, X. Wu, et al. (2026). Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?. arXiv:2612.05675.</span> <a class="ref-link" href="https://zhengkid.github.io/dream-folding-bench/" target="_blank" rel="noopener">Link ↗</a></li>
+  <li id="ref-5"><span class="ref-num">[5]</span> <span class="ref-body">Anew Labs (2026). AnewDesignBench: Benchmarking General LLMs on 3D Molecular Design in a Physical Verification Loop. Research Blog, Dec 3, 2026.</span> <a class="ref-link" href="https://anewbt.com/cn/blog/anewdesignbench/" target="_blank" rel="noopener">Link ↗</a></li>
+  <li id="ref-6"><span class="ref-num">[6]</span> <span class="ref-body">X. Tu and L. T. Chen (2026). Claude was trained on protein sequences at scale. Research Blog, Nov 2026.</span> <a class="ref-link" href="https://xinmingtu.cn/blog/2026/claude-opus-5-5-protein-sequences/" target="_blank" rel="noopener">Link ↗</a></li>
+  <li id="ref-7"><span class="ref-num">[7]</span> <span class="ref-body">J. Butcher, R. Krishna, R. Mitra, et al. (2026). Atomic Functional Site Scaffolding in Biopolymers with RFdiffusion3. Science, eaeh2982.</span> <a class="ref-link" href="https://doi.org/10.1126/science.aeh2982" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-8"><span class="ref-num">[8]</span> <span class="ref-body">C. A. Goverde, M. Pacesa, N. Goldbach, et al. (2024). Computational design of soluble and functional membrane protein analogues. Nature.</span> <a class="ref-link" href="https://doi.org/10.1038/s41586-024-07601-y" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-9"><span class="ref-num">[9]</span> <span class="ref-body">S. Passaro, G. Corso, J. Wohlwend, et al. (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. bioRxiv 2025.06.14.659707.</span> <a class="ref-link" href="https://doi.org/10.1101/2025.06.14.659707" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-10"><span class="ref-num">[10]</span> <span class="ref-body">S. Candido, T. Hayes, A. Derry, et al. (2026). Language Modeling Materializes a World Model of Protein Biology. bioRxiv 2026.06.03.729735.</span> <a class="ref-link" href="https://doi.org/10.64898/2026.06.03.729735" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-11"><span class="ref-num">[11]</span> <span class="ref-body">R. L. Dunbrack Jr. (2025). Res ipSAE Loquuntur: What Is Wrong with AlphaFold&#x27;s ipTM Score and How to Fix It. bioRxiv 2025.02.10.637595.</span> <a class="ref-link" href="https://doi.org/10.1101/2025.02.10.637595" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-12"><span class="ref-num">[12]</span> <span class="ref-body">M. Pacesa, L. Nickel, C. Schellhaas, et al. (2025). One-Shot Design of Functional Protein Binders with BindCraft. Nature 646(8084):483-492.</span> <a class="ref-link" href="https://doi.org/10.1038/s41586-025-09429-6" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-13"><span class="ref-num">[13]</span> <span class="ref-body">V. Zambaldi, D. La, A. E. Chu, et al. (2024). De novo design of high-affinity protein binders with AlphaProteo. arXiv:2409.08022.</span> <a class="ref-link" href="https://arxiv.org/abs/2409.08022" target="_blank" rel="noopener">arXiv ↗</a></li>
+  <li id="ref-14"><span class="ref-num">[14]</span> <span class="ref-body">N. R. Bennett, B. Coventry, I. Goreshnik, et al. (2023). Improving de novo protein binder design with deep learning. Nature Communications 14:2625.</span> <a class="ref-link" href="https://doi.org/10.1038/s41467-023-38328-5" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-15"><span class="ref-num">[15]</span> <span class="ref-body">H. Stark, F. Faltings, M. Choi, et al. (2025). BoltzGen: Toward Universal Binder Design. bioRxiv 2025.11.20.689494.</span> <a class="ref-link" href="https://doi.org/10.1101/2025.11.20.689494" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-16"><span class="ref-num">[16]</span> <span class="ref-body">M. D. Overath, et al. (2025). Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders. bioRxiv 2025.08.14.670059.</span> <a class="ref-link" href="https://doi.org/10.1101/2025.08.14.670059" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-17"><span class="ref-num">[17]</span> <span class="ref-body">J. Teneggi, S. M. B. A. Turzo, T. Marwah, et al. (2026). Protein Design with Agent Rosetta: A Case Study for Specialized Scientific Agents. arXiv:2603.15952.</span> <a class="ref-link" href="https://arxiv.org/abs/2603.15952" target="_blank" rel="noopener">arXiv ↗</a></li>
+  <li id="ref-18"><span class="ref-num">[18]</span> <span class="ref-body">N. Corley, S. Mathis, R. Krishna, et al. (2025). Accelerating Biomolecular Modeling with AtomWorks and RF3. bioRxiv 2025.08.14.670328.</span> <a class="ref-link" href="https://doi.org/10.1101/2025.08.14.670328" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-19"><span class="ref-num">[19]</span> <span class="ref-body">C. Liu, M. Ren, J. Guan, et al. (2026). ProtDBench: A Unified Benchmark of Protein Binder Design and Evaluation. ICML 2026 (arXiv:2605.04118).</span> <a class="ref-link" href="https://arxiv.org/abs/2605.04118" target="_blank" rel="noopener">arXiv ↗</a></li>
+  <li id="ref-20"><span class="ref-num">[20]</span> <span class="ref-body">P. Kantroo, et al. (2025). In-Context Learning Can Distort the Relationship Between Sequence Likelihoods and Biological Fitness. arXiv:2504.17068.</span> <a class="ref-link" href="https://arxiv.org/abs/2504.17068" target="_blank" rel="noopener">arXiv ↗</a></li>
+  <li id="ref-21"><span class="ref-num">[21]</span> <span class="ref-body">J. Dauparas, I. Anishchenko, N. Bennett, et al. (2022). Robust deep learning-based protein sequence design using ProteinMPNN. Science.</span> <a class="ref-link" href="https://doi.org/10.1126/science.add2187" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-22"><span class="ref-num">[22]</span> <span class="ref-body">J. L. Watson, D. Juergens, N. R. Bennett, et al. (2023). De Novo Design of Protein Structure and Function with RFdiffusion. Nature 620(7976):1089-1100.</span> <a class="ref-link" href="https://doi.org/10.1038/s41586-023-06415-8" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+  <li id="ref-23"><span class="ref-num">[23]</span> <span class="ref-body">Adaptyv Bio and Proteinbase (2024-2026). Open Protein Binder Design Competitions (EGFR and RBX1 Wet-Lab Benchmarks).</span> <a class="ref-link" href="https://proteinbase.com" target="_blank" rel="noopener">Link ↗</a></li>
+  <li id="ref-24"><span class="ref-num">[24]</span> <span class="ref-body">Chai Discovery (2025). Zero-Shot Antibody Design in a 24-Well Plate with Chai-2. bioRxiv 2025.07.05.663018.</span> <a class="ref-link" href="https://doi.org/10.1101/2025.07.05.663018" target="_blank" rel="noopener">DOI / Paper ↗</a></li>
+</ol>
+<div class="bibtex-wrap">
+  <div class="bibtex-head">
+    <span>BibTeX</span>
+    <button type="button" class="btn-primary btn-sm" id="copy-bibtex-btn">      <span class="zh">复制 BibTeX</span><span class="en">Copy BibTeX</span>    </button>
+  </div>
+  <pre class="bibtex-pre mono" id="bibtex-code">@article{li2026canllmsdesign,
+  title={Can LLMs Design Protein Binders? Evidence from Blinded Runs Across Bio-ML Tools, Physics Code, and Direct LLM},
+  author={Li, Jiahan and Fergus, Rob and Cho, Kyunghyun},
+  institution={New York University},
+  year={2026},
+  note={Dataset: https://huggingface.co/datasets/CedLJH/Binder-Traj; Code: https://github.com/Ced3-han/ProtSandbox}
+}</pre>
+</div>
+  </main>
+</div>
+
+<div class="lb-modal" id="lb-modal" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lb-box">
+    <div class="lb-top">
+      <div class="lb-title" id="lb-title"></div>
+      <button type="button" class="lb-close" id="lb-close"><span class="zh">关闭</span><span class="en">Close</span></button>
+    </div>
+    <img class="lb-img" id="lb-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+</div>

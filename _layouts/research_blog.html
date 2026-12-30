@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    {% assign meta_description = page.description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 %}
+    <title>{{ page.title }} — {{ site.title }}</title>
+    <meta name="description" content="{{ meta_description | escape }}">
+    <meta name="theme-color" content="#FAF9F5">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="icon" href="{{ '/assets/images/hachiware-icon.png' | relative_url }}" type="image/png">
+    <link rel="alternate" type="application/atom+xml" title="{{ site.title }} Blog" href="{{ '/feed.xml' | absolute_url }}">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+    <meta property="og:description" content="{{ meta_description | escape }}">
+    <meta property="og:url" content="{{ page.url | absolute_url }}">
+    <meta property="og:site_name" content="{{ site.title }}">
+    <meta property="og:image" content="{{ page.image | default: '/assets/images/etc/preview.png' | absolute_url }}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Language bootstrap before first paint (English default) -->
+    <script>(function(){var q='',h=(location.hash||'').replace('#','').toLowerCase(),s='';try{q=(new URLSearchParams(location.search).get('lang')||'').toLowerCase();}catch(e){}try{s=localStorage.getItem('binder_traj_v6_lang')||'';}catch(e){}var l=(q==='en'||q==='zh')?q:(h==='en'||h==='zh')?h:(s==='en'||s==='zh')?s:'en';document.documentElement.setAttribute('data-lang',l);document.documentElement.setAttribute('lang',l==='zh'?'zh-CN':'en');})();</script>
+
+    <!-- Site chrome stylesheets -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" integrity="sha512-P5MgMn1jBN01asBgU0z60Qk4QxiXo86+wlFahKrsQf37c9cro517WzVSPPV1tDKzhku2iJ2FVgL67wG03SGnNA==" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.1/css/academicons.min.css" integrity="sha512-b1ASx0WHgVFL5ZQhTgiPWX+68KjS38Jk87jg7pe+qC7q9YkEtFq0z7xCglv7qGIs/68d3mAp+StfC8WKC5SSAg==" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&family=Raleway:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ '/assets/css/global.css' | relative_url }}">
+    {% if page.asset_base %}
+    <link rel="stylesheet" href="{{ page.asset_base | append: '/css/blog.css' | relative_url }}">
+    {% endif %}
+</head>
+<body class="page-research_blog" {{ page.body_attr }}>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {% include navbar.html %}
+
+    <div id="main-content" class="research-blog-root">
+        {{ content }}
+
+        <nav class="essay-footer-nav" aria-label="Blog navigation">
+            <a href="{{ '/blog/' | relative_url }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span class="en">All posts</span><span class="zh">返回博客列表</span></a>
+            <a href="#top"><span class="en">Back to top</span><span class="zh">回到顶部</span> <i class="fas fa-arrow-up" aria-hidden="true"></i></a>
+        </nav>
+    </div>
+
+    {% include footer.html %}
+
+    <!-- Site chrome scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js" integrity="sha512-XKa9Hemdy1Ui3KSGgJdgMyYlUg1gM+QhL6cnlyTe2qzMCYm4nAZ1PsVerQzTTXzonUR+dmswHqgJPuwCq1MaAg==" crossorigin="anonymous"></script>
+    <script src="{{ '/assets/js/common.js' | relative_url }}"></script>
+
+    {% if page.asset_base %}
+    <script>
+        window.BLOG_ASSET_BASE = "{{ page.asset_base | relative_url }}";
+        window.BLOG_TITLES = {
+            en: {{ page.title | append: " — " | append: site.title | jsonify }},
+            zh: {{ page.title_zh | default: page.title | append: " — " | append: site.title | jsonify }}
+        };
+    </script>
+    <script src="{{ page.asset_base | append: '/js/blog.js' | relative_url }}" defer></script>
+    {% endif %}
+</body>
+</html>
